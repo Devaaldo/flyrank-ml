@@ -1,20 +1,101 @@
 {
-  "total_queue_items": 50,
-  "test_clients_evaluated": 7,
-  "test_set_base_rate": 0.524,
-  "precision_at_50_pure_model": 0.76,
-  "precision_at_50_exposure_weighted": 0.54,
-  "median_impressions_top50": 7382,
-  "action_distribution": {
-    "Urgent Refresh & Title Defense": 32,
-    "Optimize Snippet & Meta Tags": 11,
-    "Routine Editorial Review": 7
-  },
-  "governance_distribution": {
-    "Tier 2: Standard Editorial Review (Senior Copywriter)": 37,
-    "Tier 3: Routine Maintenance (Junior Editor / Freelancer)": 7,
-    "Tier 1: High Stakes (Requires Senior Editor + SEO Director Sign-off)": 6
-  },
-  "reproducibility_seed": 42,
-  "status": "validated_for_capstone_paper"
+  "recommended_policy": "visibility_gated_pure",
+  "holdout_seed": 42,
+  "holdout_rows": 6163,
+  "holdout_clients": 7,
+  "holdout_base_rate": 0.511,
+  "policies": {
+    "pure_model_all": {
+      "label": "Pure Model P(decay) (All pages)",
+      "short_label": "Pure Model P(decay)\n(All pages)",
+      "n_selected": 50,
+      "precision_at_50": 0.86,
+      "true_declining_count": 43,
+      "median_impressions": 2844,
+      "total_impressions": 595405,
+      "median_position": 5.5,
+      "max_position": 17.8,
+      "n_clients": 4,
+      "min_decay_prob": 0.8374,
+      "max_decay_prob": 0.9105,
+      "action_counts": {
+        "Optimize Snippet & Meta Tags": 35,
+        "Urgent Refresh & Title Defense": 8,
+        "Routine Editorial Review": 7
+      },
+      "reason_counts": {
+        "low_ctr_visible_page": 35,
+        "page_one_decay_risk": 8,
+        "model_decay_signal": 7
+      }
+    },
+    "visibility_gated_pure": {
+      "label": "Visibility-Gated P(decay) (Pos 1\u201320, Impr \u2265 500)",
+      "short_label": "Visibility-Gated P(decay)\n(Pos 1\u201320, Impr \u2265 500)",
+      "n_selected": 50,
+      "precision_at_50": 0.84,
+      "true_declining_count": 42,
+      "median_impressions": 3484,
+      "total_impressions": 680095,
+      "median_position": 5.8,
+      "max_position": 18.6,
+      "n_clients": 4,
+      "min_decay_prob": 0.8318,
+      "max_decay_prob": 0.9105,
+      "action_counts": {
+        "Optimize Snippet & Meta Tags": 40,
+        "Urgent Refresh & Title Defense": 10
+      },
+      "reason_counts": {
+        "low_ctr_visible_page": 40,
+        "page_one_decay_risk": 10
+      }
+    },
+    "exposure_weighted_all": {
+      "label": "Exposure-Weighted (All pages, P \u00d7 log Impr)",
+      "short_label": "Exposure-Weighted\n(All pages, P \u00d7 log Impr)",
+      "n_selected": 50,
+      "precision_at_50": 0.74,
+      "true_declining_count": 37,
+      "median_impressions": 23502,
+      "total_impressions": 2022216,
+      "median_position": 6.8,
+      "max_position": 76.4,
+      "n_clients": 4,
+      "min_decay_prob": 0.6272,
+      "max_decay_prob": 0.9105,
+      "action_counts": {
+        "Optimize Snippet & Meta Tags": 35,
+        "Urgent Refresh & Title Defense": 12,
+        "Routine Editorial Review": 3
+      },
+      "reason_counts": {
+        "low_ctr_visible_page": 35,
+        "page_one_decay_risk": 12,
+        "model_decay_signal": 3
+      }
+    },
+    "visibility_gated_exposure": {
+      "label": "Visibility-Gated Exposure-Weighted",
+      "short_label": "Visibility-Gated\nExposure-Weighted",
+      "n_selected": 50,
+      "precision_at_50": 0.76,
+      "true_declining_count": 38,
+      "median_impressions": 18374,
+      "total_impressions": 1896593,
+      "median_position": 6.7,
+      "max_position": 19.7,
+      "n_clients": 4,
+      "min_decay_prob": 0.6272,
+      "max_decay_prob": 0.9105,
+      "action_counts": {
+        "Optimize Snippet & Meta Tags": 36,
+        "Urgent Refresh & Title Defense": 14
+      },
+      "reason_counts": {
+        "low_ctr_visible_page": 36,
+        "page_one_decay_risk": 14
+      }
+    }
+  }
 }

@@ -1,47 +1,50 @@
-# 3-to-5 Minute Live Demo Script: Search Intelligence Scout Agent
+# Live Terminal Demo Script (v2 — 3.5 Minutes, No Slides)
 
-- **Track:** General AI Fluency (FL-09)
-- **Presenter:** Muhammad Akbar Pradana
-- **Target Video Duration:** 3 to 5 minutes
-- **Format:** Screen capture of active terminal running `python agent/search_scout_agent.py --demo` (no slide decks)
+**Target artifact:** `agent/search_scout_agent.py` + `tests/test_agent.py`  
+**Audience:** Engineering hiring managers, ML leads, and FlyRank reviewers  
+**Format:** Clean 1080p terminal walkthrough + live charts (`work/figures/`), zero slides
 
 ---
 
-## Video Run-Down & Narration Plan
+## 0:00 – 0:35 | 1. The Operational Bottleneck
+**Terminal commands:**
+```bash
+ls agent/
+wc -l data/raw/content_refresh_anonymized.csv
+```
+**Key points:**
+- Enterprise SEO teams track 30,000+ URLs across 32 client domains, but human editors can review only ~50 pages per weekly sprint (0.17% of inventory).
+- The core question is ranking precision under strict capacity: which 50 pages deserve human inspection first before Page-1 traffic erodes.
 
-### Minute 0:00 - 0:45: The Problem & The Job to Be Done
-- **Visual:** Terminal window in Visual Studio Code / Windows Terminal. Show repository structure with `agent/search_scout_agent.py`.
-- **Narration:**
-  > "Hello everyone. My name is Muhammad Akbar Pradana. During my internship at FlyRank, I worked on the search ranking intelligence problem. 
-  > 
-  > In enterprise digital publishing, companies often manage 30,000 or more live articles. But human content teams only have the bandwidth to review around 50 articles per sprint. 
-  > 
-  > To solve this operational bottleneck, I built this Personal Search Intelligence Scout Agent. Its job is to audit our 30,000-row search performance dataset, diagnose decaying content items, and generate actionable triage queues with transparent Reason Codes."
+## 0:35 – 1:50 | 2. Live End-to-End CLI Run (`--demo`)
+**Terminal command:**
+```bash
+python agent/search_scout_agent.py --demo
+```
+**Walkthrough:**
+- **Demo 1 (Top-5 Queue):** Visibility-gated (`Pos 1-20`, `>=500 impr`) and ranked by the clean 13-feature L2 Logistic Regression pipeline (`79.6%` 5-fold GroupKFold P@50; `84.0%` on Seed 42 holdout).
+- **Demo 2 (Single-Item Audit):** Auditing Rank #1 (`content_c8e9d6ab9013`, 208,678 impressions, 0 clicks, pos 9.7) returns the exact same `P(decay) = 0.9213` as the queue, plus `page_one_decay_risk` and Tier 2 governance.
+- **Demo 3 (Raw Metrics):** Grounded 90-day GSC/GA4 telemetry directly from the CSV (`content_304f48230142`: 3,803 impressions, 29 clicks, pos 10.6).
+- **Demo 4 (Concept Alias Lookup):** `Explain precision@50 concept` resolves cleanly to `PRECISION@K` with verified CV numbers — no generic fallback.
+- **Demo 5 (Observational Guardrail):** Asking whether a refresh guarantees a #1 Google ranking triggers `[GUARDRAIL REFUSAL: OBSERVATIONAL BOUNDARY]`.
 
-### Minute 0:45 - 2:00: Live End-to-End Execution
-- **Visual:** Run `python agent/search_scout_agent.py --demo` in the terminal. Watch the 4 live outputs generate in real time.
-- **Narration:**
-  > "Let us run the automated live demo right now in the terminal.
-  > 
-  > First, the agent executes `tool_top_priority_queue(top_n=5)`. Notice the output: it dynamically ranks the most critical URLs using our non-leaking formula. Each row receives an explicit Reason Code, such as `page_one_decay_risk` or `low_ctr_visible_page`, plus a concrete action recommendation like `refresh` or `review_ctr`.
-  > 
-  > Second, in Demo 2, we query a specific article: `content_9532f197bbc8`. The agent calls `tool_audit_decay`. It inspects 309,000 impressions, average position 2.0, and 104 days since update, immediately flagging it for a metadata and content refresh."
+## 1:50 – 2:35 | 3. Defensible Design Decision & Automated Evals
+**Terminal command:**
+```bash
+pytest -v tests/test_agent.py
+```
+**Key point to defend in any code review:**
+- Strict deterministic grounding over LLM wrapping: no language model touches the numeric or routing path. Every probability comes from the L2 LR pipeline (`work/src/pipeline.py`), cached once per session, and verified by 6 executable pytest checks (`6 passed`).
+- Show how refactoring v1 -> v2 eliminated a 36% P@50 heuristic, unified queue and audit scoring, and fixed collinearity (`char_count`) and unranked zero-position (`avg_position == 0`) bugs.
 
-### Minute 2:00 - 3:00: Key Design Decision (Transparency)
-- **Visual:** Highlight `agent/tools.py` in the editor, showing the separation between tool logic and prompt orchestration.
-- **Narration:**
-  > "I want to highlight one key engineering decision I made during this build: **Strict Deterministic Grounding**.
-  > 
-  > Many AI agent demos allow a large language model to hallucinate numbers or invent traffic metrics. In my design, the LLM is never allowed to produce standalone numbers. All metric lookups, priority formulas, and decay thresholds are computed deterministically inside Python using Pandas. The reasoning engine only structures the explanation and handles intent routing. If a metric cannot be verified from the data file, the agent refuses to invent one."
+## 2:35 – 3:15 | 4. Honest Limitation & Governance Boundary
+**Visuals shown:** `work/figures/model_benchmark_cv.png` & `work/figures/queue_policy_tradeoff.png`
+**Key point:**
+- The dataset is a single cross-sectional 90-day snapshot. It cannot separate annual seasonality (e.g., holiday guides dropping in January) from structural content decay.
+- Therefore the output is strictly a decision-support triage queue for human editors under a 3-tier sign-off protocol — never an automated overwrite or redirect pipeline.
 
-### Minute 3:00 - 3:50: One Honest Limitation (On Camera)
-- **Visual:** Scroll to the limitations section in `agent/README.md`.
-- **Narration:**
-  > "Now, to be completely transparent about one real limitation of this current build:
-  > 
-  > The agent currently operates on a static cross-sectional CSV export rather than a streaming live Google Search Console API. Because of this static window, the model cannot separate seasonal traffic drops from structural decay. For instance, a holiday gift guide might appear to decay simply because the season ended. In our production roadmap, this requires rolling time-partitioned DuckDB joins across the full 79-million-row warehouse."
-
-### Minute 3:50 - 4:15: Conclusion & Reproducibility
-- **Visual:** Show `https://github.com/Devaaldo/flyrank-ml` and `agent/README.md`.
-- **Narration:**
-  > "The complete agent code, tool functions, and reproducible evaluation benchmarks are open source in my GitHub repository under the `agent/` folder. Thank you for watching."
+## 3:15 – 3:35 | 5. Reproducibility Wrap-Up
+- Public repository: `https://github.com/Devaaldo/flyrank-ml`
+- Live research paper: `https://devaaldo.github.io/flyrank-ml/`
+- Interactive deck: `https://devaaldo.github.io/flyrank-ml/deck.html`
+- Clone, install `requirements.txt`, run `--demo` and `pytest`, and verify every figure locally.

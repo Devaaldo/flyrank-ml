@@ -1,47 +1,36 @@
-# Tell the Story (ML-12) — Demo Script & Shareable Cuts
+# ML-12 Shareable Cuts — FlyRank Content Refresh Capstone
 
-- **Author:** Muhammad Akbar Pradana
-- **Track:** Machine Learning (ML-12)
-- **Deployed Paper:** https://devaaldo.github.io/flyrank-ml/
-- **Repository:** https://github.com/Devaaldo/flyrank-ml
+All numbers below are grounded in `work/outputs/benchmark_summary.json` and `work/outputs/playbook_summary.json`.
 
 ---
 
-## 1. Five-Minute Technical Demo Script (Week-8 Showcase Ready)
+## 1. Five-Minute Technical Demo Outline
 
-### Minute 0:00 - 1:00 (The Business Bottleneck)
-"Good morning everyone. In modern digital publishing and enterprise SEO, companies manage portfolios of 30,000+ published URLs. But human editorial teams can realistically audit and rewrite only about 50 articles per weekly sprint. When high-performing articles on Google Page 1 decay, companies suffer severe organic traffic and revenue loss. The operational challenge we solved is: how do we accurately surface the 50 most urgent decay risks every week without drowning editors in false alarms?"
-
-### Minute 1:00 - 2:15 (The Pitfall of Complex Tree Ensembles)
-"Our natural engineering instinct was to train complex models like Random Forest. When we evaluated Random Forest using standard random cross-validation, it scored a seemingly incredible 94% Precision@50. But in multi-tenant publishing, random splitting is a trap: pages from the same client share domain authority, so the tree splits merely memorized client identities. When we evaluated under a strict Client-Holdout split (testing on 7 client domains the model had never seen), Random Forest collapsed by 48 points down to 46% precision, performing worse than the 52% base rate."
-
-### Minute 2:15 - 3:30 (The Monotonic Solution)
-"To fix this, we enforced monotonic regularization using an L2-regularized Logistic Regression model. Why? Because the physics of content decay are monotonic: holding all else equal, older content with slipping visibility increases decay risk across every tenant. On the exact same unseen test clients, Logistic Regression delivered 76.0% Precision@50: correctly identifying 38 out of 50 decaying URLs and beating the heuristic rule baseline (42%) by 1.8x."
-
-### Minute 3:30 - 4:15 (The Action Playbook & Exposure Weighting)
-"A model score alone doesn't help an editor. We translated these calibrated scores into an operational Content Action Playbook with two key breakthroughs:
-First, exposure weighting: by combining decay probability with log impressions, we lifted median protected visibility to 7,382 impressions per review URL.
-Second, diagnostic action archetypes: 64% of items were classified as Page 1 Title Defense, 22% as Striking Distance CTR Snippet Optimization (requiring just 15 minutes of work per URL), and 14% as Routine Review."
-
-### Minute 4:15 - 5:00 (Human Governance & Boundaries)
-"Finally, we implemented strict operational boundaries: Tier 1 high-stakes pages in positions 1 to 5 require SEO Director sign-off, and we enforce an explicit No-Go list that strictly forbids unsupervised LLM rewrites or automated URL deletions. The entire pipeline, research paper, and receipts are fully open-source and live at devaaldo.github.io/flyrank-ml. Thank you."
+- **0:00 – 0:50 | The Editorial Bottleneck:** Enterprise publishing teams manage 30,000+ URLs across 32 client domains, yet human editors can audit roughly 50 articles per weekly sprint (0.17% of inventory). The goal is ranking precision at `K = 50` on unseen client domains.
+- **0:50 – 2:00 | Why Single Random Splits Mislead:** A naive random row split puts pages from the same client into both train and test, pushing Random Forest above 90% Precision@50 by memorizing tenant traffic scale. Under 20-seed client-grouped holdouts, Random Forest drops as low as **48% P@50** (below the 54.6% average base rate), while L2 Logistic Regression never drops below **64%**.
+- **2:00 – 3:10 | Clean 13-Feature L2 Logistic Regression:** Dropping collinear `char_count` (`r = 0.971` with `word_count`) and separating 1,205 unranked zero-position rows (`is_unranked` + `avg_position_clean = 100`) lifts 5-fold `GroupKFold` Precision@50 to **79.6% +/- 12.2%** (vs 75.6% RF, 61.6% DT, and 45.2% heuristic baseline). On the Seed 42 holdout (`N = 6,163`), LR hits **86.0% P@50** vs RF **62.0%** (`DeLong AUC diff = +0.0217, p = 0.0001`).
+- **3:10 – 4:15 | Visibility-Gated Playbook:** Un-gated exposure weighting (`P * log(impressions)`) lowers Seed 42 P@50 from 86% to 74% and drags in Page-8 outliers (`pos 76.4`). Visibility gating (`Pos 1-20` & `>=500 impr`, ranked by pure `P(decay)`) keeps **84.0% P@50** with zero Page-8 noise.
+- **4:15 – 5:00 | Governance & Deterministic CLI:** Walk through the 3-tier human sign-off rules, the No-Go automation list, and `python agent/search_scout_agent.py --demo` + `pytest -v tests/test_agent.py` (6/6 passing).
 
 ---
 
 ## 2. Social-Post Cut (LinkedIn / Technical Community)
 
-Why did a simple Logistic Regression model beat an advanced Random Forest by 30 percentage points (a 1.65x relative lift) in production SEO ranking?
+When 30,000 URLs compete for 50 weekly editorial review slots, the failure mode is rarely global ROC-AUC — it is single-client concentration and split leakage.
 
-During my Machine Learning internship at FlyRank AI, we tackled content decay across 30,000 active web pages and 32 enterprise domains. When evaluating model prioritization, Random Forest achieved an eye-popping 94% Precision@50 under a naive random split. But under a rigorous Client-Holdout split (evaluating strictly on unseen client domains), the tree ensemble collapsed to 46%, heavily overfitting to tenant-specific scale baselines.
+During my Machine Learning internship at FlyRank AI, I built and audited a multi-tenant content decay ranking pipeline across 32 client domains. Under a naive random split, Random Forest looked unbeatable (>90% Precision@50). Switching to strict client-grouped evaluation (`5-fold GroupKFold` and 20-seed `GroupShuffleSplit`) exposed a much harder reality: Random Forest had a worst-case holdout floor of 48% (below the 54.6% base rate), whereas a cleaned 13-feature L2 Logistic Regression model averaged 79.6% 5-fold P@50 (83.0% across 20 seeds, floor 64%) and beat Random Forest by +24 percentage points on the Seed 42 holdout (86% vs 62%, DeLong p = 0.0001).
 
-By contrast, monotonic L2-regularized Logistic Regression held strong at 76.0% Precision@50 (vs. 42% rule baseline). We combined this into an operational Content Action Playbook with transparent reason codes and human-in-the-loop governance, protecting 7,382 median impressions per flagged piece.
+Two unglamorous data fixes mattered most: dropping collinear `char_count` (r = 0.971 with `word_count`) and explicitly flagging 1,205 unranked `avg_position = 0` pages. And on the operational side, replacing un-gated exposure multiplication with visibility gating (`Pos 1-20`, `>=500 impr`) eliminated Page-8 outliers while holding 84% holdout Precision@50.
 
-Full research paper, interactive figures, and reproducible code: https://devaaldo.github.io/flyrank-ml/
+Full paper, interactive deck, reproducible notebooks, and pytest-verified CLI:
+- Paper: https://devaaldo.github.io/flyrank-ml/
+- Deck: https://devaaldo.github.io/flyrank-ml/deck.html
+- Code: https://github.com/Devaaldo/flyrank-ml
 
 ---
 
 ## 3. Employer-Facing Three-Sentence Summary
 
-1. **What I Built:** Built an end-to-end Machine Learning prioritization pipeline on the FlyRank multi-tenant search dataset (30,000 active pages across 32 enterprise domains) to triage decaying content under strict weekly editorial bandwidth constraints (~50 URLs/sprint).
-2. **What the Data Showed:** Identified and diagnosed a 48-percentage-point cross-domain generalization gap in complex tree ensembles, deploying a monotonic regularized model achieving 76.0% Precision@50 on held-out client organizations.
-3. **Operational Impact:** Operationalized model inferences into an exposure-weighted Content Action Playbook protecting 7,382 median search impressions per review item with 3-tier human governance, reproducible code, and public deployment.
+1. **What I Built:** Engineered an end-to-end content decay ranking pipeline, editorial playbook, and deterministic CLI triage tool across 30,000 multi-tenant Search Console and GA4 pages (32 enterprise domains) constrained to 50 weekly editorial slots.
+2. **What the Evidence Showed:** Replaced fragile single-seed checks with 5-fold `GroupKFold`, 20-seed client-holdout tests, and DeLong/bootstrap verification, showing that a cleaned 13-feature L2 Logistic Regression pipeline leads at **79.6% 5-fold P@50** (20-seed floor **64%** vs Random Forest's **48%** collapse; Seed 42 **86% vs 62%**, `DeLong p = 0.0001`).
+3. **Operational Delivery:** Designed a visibility-gated Top-50 queue (**84.0% holdout P@50**, max position 18.6, 3-tier human governance), shipped a pytest-verified deterministic CLI (`6/6` tests passing), and published reproducible notebooks, interactive web paper, and slide deck on GitHub Pages.

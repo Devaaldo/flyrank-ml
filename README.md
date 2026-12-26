@@ -1,147 +1,109 @@
-# FlyRank ML Internship — Starter Repo
+# FlyRank Content Refresh Prioritization & Search Intelligence Scout
 
-**Applied Search Intelligence: Google Search Ranking & Discoverability**
+End-to-end machine learning ranking pipeline, editorial action playbook, interactive research paper/deck, and deterministic triage CLI built during the **FlyRank AI Machine Learning Internship** (Muhammad Akbar Pradana).
 
-This is the starting point for the FlyRank ML Internship. You **clone it into your own public
-repo** (one click — *Use this template*), build everything there, and submit that repo URL on
-each assignment in your portal — it's your workspace, your submission, and your portfolio all
-at once. The rhythm is simple: do the work, commit it, submit on the card. Done.
-
-Everything here runs on a small **anonymized** slice of real FlyRank search data. No credentials,
-no private client data, no setup headaches.
-
-> **New here?** Two reads: **[SETUP.md](SETUP.md)** (GitHub, Colab, and data access — ten
-> minutes, with every silent pitfall flagged), then **[GUIDE.md](GUIDE.md)** (every file
-> explained, what to edit vs. leave alone, and where your own work goes — five minutes).
+- **Deployed Research Paper (ML-11):** https://devaaldo.github.io/flyrank-ml/
+- **Interactive 5-Slide Showcase Deck (ML-12):** https://devaaldo.github.io/flyrank-ml/deck.html
+- **Deterministic Triage CLI (FL-09):** [`agent/README.md`](agent/README.md) (`pytest`: 6/6 passing)
+- **Full Capstone Notebook:** [`work/notebooks/capstone.ipynb`](work/notebooks/capstone.ipynb)
+- **Dataset Attribution:** Anonymized 30,000-row Search Console + GA4 research slice provided by [FlyRank AI](https://flyrank.ai)
 
 ---
 
-## Quickstart — first win in 2 minutes
+## Why This Project Exists
 
-The fastest path is Google Colab (one click, zero install). Open Notebook 1 and run all cells:
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/notebooks/01_first_look_and_discovery.ipynb?flush_cache=true)
- **Week 1 — Run it, then discover a real truth yourself**
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/notebooks/02_your_first_readable_model.ipynb?flush_cache=true)
- **Week 2 — The model is just a rule you can read**
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/notebooks/03_working_with_the_full_release.ipynb?flush_cache=true)
- **Weeks 3+ — The full release (~79M rows) via DuckDB, no download needed** — hosted at
- [`FlyRank/internship-warehouse`](https://huggingface.co/datasets/FlyRank/internship-warehouse) (gated: request access + accept the data-use terms, approval is instant)
+Multi-tenant SEO teams manage tens of thousands of published URLs, yet human editors can audit roughly **50 articles per weekly sprint** (0.17% of a 30,000-page catalog). Global classification metrics hide what matters operationally: how many of the **top 50 flagged pages on unseen client domains** are genuinely declining, and whether each pick comes with an actionable diagnostic reason.
 
 ---
 
-## Your assignment notebooks — open, fill, save, done
+## Verified Benchmark Results (`work/outputs/benchmark_summary.json`)
 
-Every assignment is one pre-named skeleton notebook in `work/notebooks/`. Click its badge,
-fill the sections in order, then **File → Save a copy in GitHub → OK** — the dialog is
-already pre-filled with your repo and the right path.
+All models use equal class balancing (`class_weight="balanced"` / `"balanced_subsample"`) on the **clean 13-feature set** (collinear `char_count` removed, `r = 0.9711` with `word_count`; 1,205 unranked `avg_position == 0` rows explicitly flagged via `is_unranked` and `avg_position_clean = 100.0`). Zero target or sub-window fields enter `X`.
 
-> **The badges know whose repo they're in.** About 30 seconds after you create your copy, an
-> automatic commit ("Point Colab badges at this copy") rewires every badge in it to open
-> **your** notebooks — with your saved work — instead of the shared read-only ones. Reading
-> this on the shared starter page? The badges below open blank previews; make your copy
-> first ([SETUP.md](SETUP.md), Moment 1).
+### 1. Five-Fold Client-Grouped CV (All 32 Clients, 30,000 Pages, Base Rate 54.2%)
 
-| Week | Card | Notebook | Open |
-|---|---|---|---|
-| 1 | ML-02 | `w01_research_question` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w01_research_question.ipynb?flush_cache=true) |
-| 2 | ML-03 | `w02_ml_task_framing` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w02_ml_task_framing.ipynb?flush_cache=true) |
-| 3 | ML-04 | `w03_data_contract` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w03_data_contract.ipynb?flush_cache=true) |
-| 3 | ML-05 | `w03_feature_leakage_check` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w03_feature_leakage_check.ipynb?flush_cache=true) |
-| 4 | ML-06 | `w04_signal_audit` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w04_signal_audit.ipynb?flush_cache=true) |
-| 4 | ML-07 | `w04_baseline_score` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w04_baseline_score.ipynb?flush_cache=true) |
-| 5 | ML-08 | `w05_model` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w05_model.ipynb?flush_cache=true) |
-| 6 | ML-09 | `w06_validation_audit` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w06_validation_audit.ipynb?flush_cache=true) |
-| 7 | ML-10 | `w07_action_playbook` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/w07_action_playbook.ipynb?flush_cache=true) |
-| 8 | ML-11 | `capstone` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Devaaldo/flyrank-ml/blob/main/work/notebooks/capstone.ipynb?flush_cache=true) |
+| Model | 5-Fold P@50 (Mean +/- SD) | Per-Fold P@50 (%) | 5-Fold P@100 | ROC-AUC | PR-AUC |
+|---|---:|---|---:|---:|---:|
+| **L2 Logistic Regression (Clean 13)** | **79.6% +/- 12.2%** | `80, 88, 58, 78, 94` | **77.2%** | 0.676 | **0.687** |
+| Random Forest (`balanced_subsample`) | 75.6% +/- 11.1% | `84, 90, 76, 70, 58` | 73.6% | **0.682** | 0.684 |
+| Decision Tree (`max_depth=5`) | 61.6% +/- 14.1% | `56, 66, 38, 68, 80` | 61.4% | 0.647 | 0.638 |
+| Heuristic Baseline (Rule-based) | 45.2% +/- 14.9% | `28, 42, 32, 56, 68` | 46.2% | 0.598 | 0.595 |
 
-Badges not opening *your* copy? Colab's built-in opener always works: **File → Open notebook
-→ GitHub tab** → paste `github.com/you/your-repo` → pick the notebook.
+### 2. Stability & Statistical Verification
 
-### Prefer local?
-
-```bash
-git clone <this-repo-url>
-cd flyrank-ml-internship-starter
-pip install -r requirements.txt          # or: uv pip install -r requirements.txt
-python scripts/run_all.py
-```
-
-That runs the whole pipeline on the bundled sample and writes results to `outputs/`.
+- **20-Seed Client Holdout (`GroupShuffleSplit`, seeds `0..19`):** L2 LR averages **83.0% +/- 9.4% P@50** with a worst-case floor of **64%**, compared to Random Forest at **81.7% +/- 12.1%** with a worst-case collapse to **48%** (below the 54.6% average holdout base rate).
+- **Seed 42 Holdout (`N = 6,163`, 7 unseen clients, base rate 51.1%):** L2 LR scores **86.0% P@50** (`95% CI [76.0%, 94.0%]`, `ROC-AUC = 0.636`) vs Random Forest **62.0%** (`95% CI [48.0%, 74.0%]`, `ROC-AUC = 0.615`), with a statistically significant ROC-AUC difference (`DeLong diff = +0.0217, z = 3.95, p = 0.0001`).
+- **Queue Policy Trade-Off:** Un-gated exposure multiplication (`P(decay) * log(1 + impressions)`) drops Seed 42 P@50 to **74.0%** and pulls Page-8 pages (`pos 76.4`). **Visibility gating** (`Pos 1-20` and `>= 500` 90-day impressions, ranked by pure `P(decay)`) retains **84.0% P@50** (42/50 declining, median 3,484 impressions, max position 18.6).
 
 ---
 
-## What you get
+## Editorial Figures
 
-| Path | What it is |
+| Model Generalization & 20-Seed Floor | Clean L2 LR Coefficients |
 |---|---|
-| `notebooks/` | Week 1–2 **first-win notebooks** (Colab-ready). Start here. |
-| `scripts/01–05` + `run_all.py` | The runnable reference pipeline: prepare → baseline → train → evaluate → PDF. |
-| `data/raw/content_refresh_anonymized.csv` | The anonymized starter dataset (~30k pages). |
-| `outputs/` | Example outputs so you can see the **target shape** (`model_report.md`, `refresh_queue_sample.csv`, `charts/`). |
-| `work/` | **Your space.** Lane experiments and your capstone live here — see `work/README.md`. |
-| `docs/` | The core docs + the data dictionary (see below). |
+| ![5-Fold GroupKFold and 20-Seed Holdout](docs/figures/model_benchmark_cv.png) | ![Clean L2 LR Coefficients](docs/figures/lr_coefficients.png) |
 
-### Read these (in `docs/`)
-
-1. **`ml-core-foundation-framework.md`** — the first-principles map of ML as a whole system. The backbone of the live sessions.
-2. **`ml-intern-dataset-and-lane-guide.md`** — how to use the data safely, the capstone workflow, and the analysis "lanes" you can pick from.
-3. **`intern-free-tooling-guide.md`** — the zero-budget tool stack (Python, Colab, free AI assistants). You never need to pay for anything.
-4. **`data-dictionary.md`** — all 44 columns: meaning, scale, and gotchas. Keep it open while you work.
+| Queue Policy Trade-Off & Visibility-Gated Top-50 | Editorial Action Mix |
+|---|---|
+| ![Queue Policy Trade-Off](docs/figures/queue_policy_tradeoff.png) | ![Editorial Action Mix](docs/figures/action_mix.png) |
 
 ---
 
-## The pipeline (what `run_all.py` does)
+## Repository Structure
 
 ```text
-01_prepare_features.py   clean + build the feature vector, define the label
-02_baseline_score.py     a transparent hand-rule "fix this first" score
-03_train_model.py        logistic regression, decision tree, random forest (client-holdout split)
-04_evaluate_and_export.py  ranked queue + charts + Markdown report
-05_build_pdf_report.py   a shareable PDF summary
+flyrank-ml/
+├── agent/                  Deterministic LR-backed Search Scout CLI (v2) + README + demo script
+├── tests/                  Pytest suite verifying all 5 eval scenarios & CLI contract (6 tests)
+├── work/
+│   ├── src/pipeline.py     Shared leakage-safe feature, CV, DeLong/CI, and playbook module
+│   ├── scripts/            run_capstone_eval.py (regenerates JSON receipts & 4 PNG figures)
+│   ├── notebooks/          All 10 executed ML-02..ML-12 notebooks (zero local path leaks)
+│   ├── outputs/            benchmark_summary.json & playbook_summary.json
+│   ├── figures/            High-DPI PNG figures mirrored into docs/figures/
+│   └── capstone_report.md  Full technical write-up + shareable_cuts.md
+├── docs/
+│   ├── index.html          Deployed Research Paper (ML-11) on GitHub Pages
+│   ├── deck.html           Interactive 5-Slide Showcase Deck (ML-12) on GitHub Pages
+│   └── figures/            Figures served by GitHub Pages
+├── scripts/                Pristine FlyRank reference starter pipeline (run_all.py)
+├── data/raw/               Anonymized 30,000-row sample CSV (content_refresh_anonymized.csv)
+└── submission/             paper_url.txt pointing to deployed GitHub Pages paper
 ```
 
-On the bundled sample, the learned model clearly beats the hand-written rule at picking the right
-pages to review first (**Precision@50 ≈ 0.24 → 0.74**; the model number can land 0.68–0.74
-depending on library versions — the ~3x lift is the point). The notebooks compute these numbers
-live, so they always reflect the current data and environment.
+---
 
-**Teaching point:** the model is the capstone, but the *workflow* is the lesson —
-`problem framing → data cleaning → baseline → first model → evaluation → explainable recommendation`.
+## Quickstart & Verification
+
+```bash
+git clone https://github.com/Devaaldo/flyrank-ml.git
+cd flyrank-ml
+
+python -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt pytest
+
+# 1. Run the pristine starter reference pipeline (CI smoke test)
+python scripts/run_all.py
+
+# 2. Reproduce full 5-fold GroupKFold, 20-seed holdout, DeLong CI & 4 figures
+python work/scripts/run_capstone_eval.py
+
+# 3. Run the deterministic LR-backed Search Scout CLI demo
+python agent/search_scout_agent.py --demo
+
+# 4. Run automated evaluation tests
+pytest -v tests/test_agent.py
+```
 
 ---
 
-## Data safety (read `DATA_USE.md`)
+## Observational Boundary
 
-- Only the small **anonymized** CSV ships here — no client names, domains, URLs, titles, or keywords.
-- **Never** add raw private client data to this repo or your fork. Need more data? Request an approved
-  release from your mentor — never export it yourself.
-- Don't paste client data into third-party AI tools.
-- Frame every result as **observed / measured / directional / decision-support** — never
-  "I predicted Google's algorithm."
-
-The `.gitignore` blocks datasets by default, and CI fails any commit that includes a dataset.
+All findings in this repository reflect historical associations within a single 90-day Search Console and GA4 snapshot. The pipeline prioritizes candidate URLs for human editorial review under a 3-tier sign-off protocol; it makes no causal guarantee of ranking recovery and strictly prohibits unsupervised automated rewrites or redirects.
 
 ---
 
-## Assignments & schedule
+## Data Credit
 
-Weekly assignments, live events, and the capstone live on **your portal board** (your
-enrollment email has your access link). This repo is the shared technical foundation they all
-build on — and the `skills/` folder here is the instruction library for your AI assistant
-(start at [skills/README.md](skills/README.md)).
-
-**First time with GitHub?** You need exactly four things (full walkthrough: [SETUP.md](SETUP.md)):
-1. A free account at github.com.
-2. Your own copy of this repo: **Use this template → Create a new repository** → public.
-   (One click — brings the notebooks, `work/`, and the CI leak-guard with it.)
-3. In Colab: *File → Save a copy in GitHub* — opened from your copy's badges, the dialog is
-   already pre-filled with your repo and path, so it's just OK (Colab handles auth).
-4. That's your submission repo — share its **github.com/you/your-repo** URL with Assignment 1
-   (never a colab.research.google.com or drive.google.com link).
-
----
-
-*Track leads: Mirza Ašćerić (ML) · Hole (data engineering). Code under MIT (see `LICENSE`); data under `DATA_USE.md`.*
+Built on the anonymized research slice provided by [FlyRank AI](https://flyrank.ai) for the FlyRank Machine Learning Internship.

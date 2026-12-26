@@ -1,117 +1,71 @@
-# Capstone Report: Content Refresh Prioritization Under Multi-Tenant Search Volatility
+# Capstone Report: Prioritizing Content Refresh Under Real-World Search Volatility
 
-- **Author:** Muhammad Akbar Pradana
-- **Lane:** Content Refresh Prioritization & Search Decay
-- **Repo:** https://github.com/Devaaldo/flyrank-ml
+- **Author:** Muhammad Akbar Pradana (ML Intern @ FlyRank AI)
+- **Dataset:** `data/raw/content_refresh_anonymized.csv` (30,000 pages, 32 enterprise client domains, 54.21% observed decline base rate)
 - **Deployed Paper:** https://devaaldo.github.io/flyrank-ml/
-- **Date:** October 2026
+- **Interactive Showcase Deck:** https://devaaldo.github.io/flyrank-ml/deck.html
+- **Verified Receipts:** `work/outputs/benchmark_summary.json`, `work/outputs/playbook_summary.json`
 
 ---
 
-## 0. Abstract
+## 1. Executive Summary
 
-In enterprise search engine optimization (SEO), editorial teams operate under strict weekly review constraints (~50 URLs per sprint), requiring automated prioritization to triage decaying content before search visibility is irreversibly lost. Using the FlyRank multi-tenant search dataset (30,000 active web pages spanning 32 client domains with trailing 90-day Search Console and GA4 metrics), we evaluate content decay dynamics and model generalization. We benchmark transparent heuristic rules against shallow decision trees, Random Forest ensembles, and L2-regularized Logistic Regression evaluated strictly under a grouped **Client-Holdout validation scheme** (25 training clients vs. 7 completely unseen test clients) to prevent multi-tenant domain memorization. While Random Forest models achieved a deceptively high 94.0% Precision@50 under naive random splits, their performance collapsed by 48.0 percentage points to 46.0% on unseen domains; in contrast, L2-regularized Logistic Regression maintained strong generalization, delivering **76.0% Precision@50** (a 1.8× lift over the 42.0% heuristic baseline). We translate these calibrated scores into an operational Content Action Playbook featuring diagnostic Reason Codes, a 3-tier human governance protocol, and an exposure-weighted priority queue protecting 7,382 median impressions per flagged article.
+Enterprise editorial teams monitor tens of thousands of URLs, but human reviewers can deeply audit roughly **50 articles per weekly sprint** (0.17% of a 30,000-URL catalog). Evaluating content decay models across 32 client domains under **5-fold `GroupKFold`** and **20-seed client-holdout splits** yields three concrete engineering findings:
 
----
-
-## 1. Problem framing
-
-Enterprise web operations manage tens of thousands of published articles, but editorial teams have capacity to thoroughly audit and rewrite only ~30 to 50 comprehensive articles per weekly sprint. Unchecked decay on Google Page 1 represents an asymmetric business risk. The primary unit of analysis is the individual web page (`content_id`), mapped to an operational priority queue evaluated at **Precision@50**. Why does machine learning help? Hand-crafted rules fail to capture non-linear interactions between search position, impression consistency, and click-through rates across diverse client domains.
+1. **Feature hygiene materially moves cross-client precision:** Removing collinear `char_count` (`r = 0.9711` with `word_count`, which caused an artificial sign flip in linear weights) and explicitly separating 1,205 unranked pages (`avg_position == 0`, 4.02% of rows) via `is_unranked` + `avg_position_clean = 100.0` lifted 5-fold `GroupKFold` Precision@50 for L2 Logistic Regression from **77.6% to 79.6%**.
+2. **L2 Logistic Regression leads multi-fold CV and avoids tree tail-risk collapse:** Under 5-fold `GroupKFold`, L2 Logistic Regression achieves **79.6% +/- 12.2% Precision@50** (`P@100 = 77.2%`, `ROC-AUC = 0.676`, `PR-AUC = 0.687`) vs Random Forest **75.6% +/- 11.1%**, Decision Tree **61.6%**, and the heuristic baseline **45.2%**. Across 20 random 80/20 client-holdout seeds, LR averages **83.0% +/- 9.4%** with a worst-case floor of **64%**, whereas Random Forest averages **81.7% +/- 12.1%** and drops to **48%** on its worst seed (below the 54.6% average base rate). On the Seed 42 holdout (`N = 6,163`, 7 unseen clients, base rate 51.1%), LR scores **86.0% P@50** (`95% CI [76.0%, 94.0%]`) vs RF **62.0%** (`95% CI [48.0%, 74.0%]`) with a statistically significant ROC-AUC gain (`DeLong diff = +0.0217, z = 3.95, p = 0.0001`).
+3. **Visibility gating beats un-gated exposure weighting:** Multiplying `P(decay) * log(1 + impressions)` drops Seed 42 holdout Precision@50 from **86.0% to 74.0%** and pulls Page-8 outliers (`pos 76.4`). Filtering first to actively ranking pages (`Pos 1-20` and `>= 500` 90-day impressions) and ranking by pure L2 LR `P(decay)` preserves **84.0% Precision@50** (42/50 confirmed declining, median 3,484 impressions, max position 18.6).
 
 ---
 
-## 2. Data safety & Leakage Defense
+## 2. Clean 13-Feature Specification & Coefficient Reality Check
 
-- **Dataset:** FlyRank active modeling dataset (`content_refresh_anonymized.csv`), 30,000 rows × 44 columns across 32 clients.
-- **Quarantined Columns:** `trend_direction` and `trend_pct` were strictly excluded from training features (X) because the target label is derived directly from them.
-- **Pseudonymous Isolation:** Entity IDs (`content_id`, `client_id`) were used exclusively for grouped cross-validation splits, never as model features.
-- **Transformations:** Traffic metrics (`impressions_90d`, `clicks_90d`, `sessions_90d`) were normalized using $\log(1 + x)$. `avg_position = 0` was handled as unranked rather than rank zero.
-- **Public Safety:** Confirmed zero client names, URLs, or raw queries appear in the report or repository.
+Earlier drafts described decay risk as driven by "older, less-visible pages." Direct inspection of standardized clean L2 Logistic Regression weights (`work/figures/lr_coefficients.png`) proves the empirical pattern is more specific:
 
----
-
-## 3. Baseline
-
-Our transparent heuristic rule baseline (developed in Week 4) combines percentile-ranked visibility, staleness, and Page 1 status:
-$$\text{Baseline Score} = 0.40 \times \text{rank}(\text{impr}) + 0.35 \times \text{rank}(\text{staleness}) + 0.25 \times (\text{pos\_norm} \times \text{visibility})$$
-On the held-out test partition (N_test = 3,419, base rate = 52.4%), this baseline achieves **Precision@50 = 42.0%** and **Precision@100 = 50.0%** (ROC-AUC = 0.600).
-
----
-
-## 4. Model / analysis
-
-We evaluated three models against the baseline on the exact same client-holdout split:
-1. **L2-Regularized Logistic Regression (Champion):** **76.0% Precision@50** (ROC-AUC 0.658, PR-AUC 0.660). Monotonic constraints prevent cross-feature tenant memorization.
-2. **Decision Tree (`max_depth=5`):** **70.0% Precision@50** (ROC-AUC 0.654). Transparent IF-THEN rules.
-3. **Random Forest (200 trees, depth 10):** **46.0% Precision@50** (ROC-AUC 0.664, Recall 0.772). Severely memorized training domain scale baselines.
+| Feature | Standardized Coef | Empirical Interpretation |
+|---|---:|---|
+| `log_impressions_90d` | `+0.880` | Higher visibility creates higher measurable downside exposure when clicks lag |
+| `word_count` | `+0.202` | Positive and stable once collinear `char_count` is removed |
+| `days_since_last_update` | `+0.129` | Longer time since last CMS edit modestly raises decay risk |
+| `scroll_rate` | `+0.123` | Mild positive association conditional on traffic volume |
+| `days_with_impressions` | `+0.050` | Near-neutral conditional on total impressions |
+| `ctr` | `-0.048` | Weak negative effect once log clicks and log impressions are controlled |
+| `engagement_rate` | `-0.059` | Slight protective effect |
+| `log_sessions_90d` | `-0.140` | Stronger user sessions protect against decline |
+| `days_with_sessions` | `-0.194` | Consistent daily session activity is protective |
+| `content_age_days` | `-0.298` | Established evergreen pages decline *less* often than newer articles |
+| `avg_position_clean` | `-0.404` | Higher numerical rank (worse visibility) has less traffic left to lose |
+| `log_clicks_90d` | `-0.540` | Strong click capture offsets raw impression exposure |
+| `is_unranked` | `-0.598` | Unranked pages (`avg_position == 0`) rarely register a 30d-over-30d drop |
 
 ---
 
-## 5. Validation Design & Limitations
+## 3. Benchmark Results Summary
 
-- **Validation:** 25 clients for training, 7 unseen clients for testing (client-holdout grouped split).
-- **Limitations & Methodological Disclosures:**
-  1. *Observational only:* No causal claims without randomized A/B intervention.
-  2. *Seasonality confounding:* Rolling 90-day window does not isolate annual seasonal spikes.
-  3. *Domain age requirement:* Requires at least 180 days of search history.
-  4. *Label proxy & co-occurrence:* `is_declining_label` is derived from `trend_direction` (last 30d vs prior 30d), which overlaps within the same 90-day aggregate snapshot. Full warehouse deployment requires strict point-in-time temporal partitioning.
-  5. *Divergence from starter reference pipeline:* In FlyRank's unscaled starter baseline, Random Forest scored ~0.68–0.74 P@50 while unregularized Logistic Regression scored ~0.40. In our production lane, this inverted (LR 76.0% vs. RF 46.0%) because our pipeline introduced log-transformed traffic counts, StandardScaler normalization, and strict client-holdout evaluation. Linear monotonic weights transferred cleanly across unseen tenants, whereas unconstrained tree ensembles partitioned on raw volume scales and overfit to training domains.
+### 5-Fold Client-Grouped CV (All 32 Clients, 30,000 Pages, Base Rate 54.21%)
 
----
+| Model (Equal Balanced Class Weights) | 5-Fold P@50 (Mean +/- SD) | Fold Scores | 5-Fold P@100 | ROC-AUC | PR-AUC |
+|---|---:|---|---:|---:|---:|
+| **L2 Logistic Regression (Clean 13)** | **79.6% +/- 12.2%** | `[80, 88, 58, 78, 94]` | **77.2%** | 0.676 | **0.687** |
+| Random Forest (`balanced_subsample`) | 75.6% +/- 11.1% | `[84, 90, 76, 70, 58]` | 73.6% | **0.682** | 0.684 |
+| Decision Tree (`max_depth=5`) | 61.6% +/- 14.1% | `[56, 66, 38, 68, 80]` | 61.4% | 0.647 | 0.638 |
+| Heuristic Baseline (Rule-based) | 45.2% +/- 14.9% | `[28, 42, 32, 56, 68]` | 46.2% | 0.598 | 0.595 |
 
-## 6. Ranked Recommendations (The Playbook)
+### Operational Queue Policy Trade-Offs (Seed 42 Holdout, N = 6,163, Base Rate 51.1%)
 
-We operationalized inferences into a dual-ranking Content Action Playbook:
-- **Pure Model Ranking:** P@50 = 76.0%, median impressions = 1,684.
-- **Exposure-Weighted Ranking:** Priority Score = P(decay) * log(1 + impr_90d), lifting median impressions to **7,382** (P@50 = 54.0%).
-- **Prescribed Interventions:**
-  - `Urgent Refresh & Title Defense` (64%): Page 1 assets at acute risk of dropping off.
-  - `Optimize Snippet & Meta Tags` (22%): Striking-distance pages (Pos 11–20) with CTR < 0.5%.
-  - `Routine Editorial Review` (14%): General decay cases.
-- **3-Tier Human Governance:** Tier 1 (Positions 1–5) requires SEO Director sign-off.
-- **No-Go List:** Strictly forbids unsupervised generative AI overwriting and programmatic URL deletions.
+| Queue Policy | Holdout P@50 | Confirmed Declining | Median 90d Impr | Max SERP Pos |
+|---|---:|---:|---:|---:|
+| Pure Model `P(decay)` (All pages) | 86.0% | 43 / 50 | 2,844 | 17.8 |
+| **Visibility-Gated `P(decay)` (Pos 1–20, >=500 impr) [Recommended]** | **84.0%** | **42 / 50** | **3,484** | **18.6** |
+| Visibility-Gated Exposure-Weighted | 76.0% | 38 / 50 | 18,374 | 19.7 |
+| Un-Gated Exposure-Weighted (`P * log Impr`) | 74.0% | 37 / 50 | 23,502 | 76.4 |
 
 ---
 
-## 7. Artifacts & Figures
+## 4. Limitations, Governance & Methodological Audit Note
 
-- `docs/figures/action_mix.png`: Editorial action distribution across top 50 queue.
-- `docs/figures/priority_vs_position.png`: Priority score concentration by search position tier.
-- `work/outputs/action_queue_top50.csv`: Ranked triage queue.
-- `work/outputs/playbook_summary.json`: Machine-readable validation receipts.
-
----
-
-## 8. Reproducibility
-
-- **Repository:** https://github.com/Devaaldo/flyrank-ml
-- **Capstone Notebook:** `work/notebooks/capstone.ipynb` (reproducibility seed: `42`).
-- **Pipeline:** Run end-to-end via `python scripts/run_all.py`.
-
----
-
-## 9. Acknowledgments & Data Credit
-
-Built on the FlyRank ML Internship dataset, hosted and provided by [FlyRank AI](https://flyrank.ai). We thank the FlyRank engineering mentorship team for providing access to real-world search telemetry and establishing rigorous benchmarks for applied machine learning.
----
-
-## 10. Showcase, Demo Outline & Shareable Cuts (ML-12)
-
-### 1. 5-Minute Technical Demo Outline
-1. **Minute 0:00 - 1:00 (The Problem):** Demonstrate the editorial bottleneck: enterprise sites with 30k+ pages and capacity for only ~50 reviews per week. Page 1 decay loses traffic fast.
-2. **Minute 1:00 - 2:15 (The Pitfall of Complex Models):** Show how a Random Forest model looks superhuman (94% Precision@50) on a random split, but collapses by 48 points to 46% on unseen clients due to multi-tenant scale memorization.
-3. **Minute 2:15 - 3:30 (The Monotonic Solution):** Present the L2-regularized Logistic Regression model delivering 76.0% Precision@50 on unseen domains (1.8x lift over heuristics).
-4. **Minute 3:30 - 4:15 (The Playbook in Action):** Walk through the exposure-weighted queue protecting 7,382 median impressions per flagged article.
-5. **Minute 4:15 - 5:00 (Governance & Boundaries):** Detail the 3-tier review protocol and explicit No-Go automation rules.
-
-### 2. Social-Post Cut (LinkedIn / Technical Community)
-> Why did a simple Logistic Regression model beat an advanced Random Forest by 30 percentage points (a 1.65x relative lift) in production SEO ranking?
->
-> During my Machine Learning internship at FlyRank AI, we tackled content decay across 30,000 active pages and 32 enterprise domains. When evaluating model prioritization, Random Forest achieved an eye-popping 94% Precision@50 under a random split. But under a rigorous Client-Holdout split (evaluating strictly on unseen client domains), the tree ensemble collapsed to 46%, severely overfitting to domain-specific traffic scale.
->
-> By contrast, monotonic L2-regularized Logistic Regression held strong at 76.0% Precision@50 (vs. 42% rule baseline). We combined this into an operational Content Action Playbook with transparent reason codes and human-in-the-loop governance. Full research paper: https://devaaldo.github.io/flyrank-ml/
-
-### 3. Employer-Facing 3-Sentence Summary
-> 1. Built an end-to-end Machine Learning prioritization pipeline on the FlyRank multi-tenant search dataset (30,000 active pages across 32 enterprise domains) to triage decaying content under strict editorial bandwidth constraints (~50 URLs/sprint).
-> 2. Identified and diagnosed a 48-percentage-point cross-domain generalization gap in complex tree ensembles, deploying a monotonic regularized model achieving 76.0% Precision@50 on held-out client organizations.
-> 3. Operationalized model inferences into an exposure-weighted Content Action Playbook protecting 7,382 median search impressions per review item with 3-tier human governance, reproducible code, and public deployment.
+- **Observational boundary:** All results describe historical associations inside a single 90-day cross-sectional snapshot. Updating a page is not causally proven to recover rankings.
+- **Temporal co-occurrence:** The 30d-over-30d label window (`trend_direction`) sits inside the 90-day aggregate window; production warehouse deployment requires strict point-in-time separation (`T_features <= T_0 < T_label`).
+- **Seasonality:** One 90-day window cannot distinguish seasonal declines (e.g., holiday guides in January) from structural decay.
+- **Human governance:** Tier 1 (`Pos 1-5`) requires SEO Director + Senior Editor sign-off; Tier 2 (`Pos 6-20`) requires Senior Content Specialist review. Automated LLM live overwrites and automated 301 redirects/deletions are strictly forbidden.
+- **v1 -> v2 audit note:** Initial internship artifacts (v1) relied on an unsorted `unique()` Seed 42 client holdout (`N = 3,419`, LR 76% vs RF 46% where RF concentrated 48/50 slots into one low-base-rate client), included collinear `char_count`, and filled `avg_position == 0` with `0.0`. Upgrading to standard `GroupKFold(5)`, 20-seed `GroupShuffleSplit`, and the clean 13-feature pipeline makes every figure order-independent and statistically verified.

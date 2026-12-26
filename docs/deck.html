@@ -3,24 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FlyRank Content Decay Deck</title>
+<title>FlyRank Content Decay Deck (v2 Audited)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: fixed header with numbered tabs, one slide stage, control bar. Dark-first, single look by request. */
 :root{
   --bg:#090d16; --surface:#111827; --surface-2:#0d1320; --line:#1f2937; --line-2:#2a3546;
-  --fg:#e7ebf2; --muted:#8c96a8; --dim:#5b6577;
+  --fg:#e7ebf2; --muted:#9aa5b8; --dim:#64748b;
   --emerald:#34d399; --emerald-soft:rgba(52,211,153,.14);
   --blue:#60a5fa; --blue-soft:rgba(96,165,250,.14);
   --rose:#f2777a; --amber:#f5b85b;
   --font-sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"Geist Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
   --step-0:clamp(.9rem,.85rem + .2vw,1rem);
-  --step-1:clamp(1.05rem,1rem + .3vw,1.2rem);
-  --step-3:clamp(1.6rem,1.2rem + 1.6vw,2.4rem);
-  --step-4:clamp(2.2rem,1.5rem + 3vw,3.6rem);
+  --step-1:clamp(1.02rem,.96rem + .28vw,1.15rem);
+  --step-3:clamp(1.55rem,1.2rem + 1.5vw,2.3rem);
+  --step-4:clamp(2.1rem,1.5rem + 2.8vw,3.4rem);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -39,47 +38,42 @@ nav button[aria-selected=true]{background:var(--surface);color:var(--fg);box-sha
 nav button[aria-selected=true] .n{color:var(--emerald)}
 nav button:focus-visible,.ctrl button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 main{min-width:0}
-.slide{display:grid;gap:28px;align-content:start;animation:in .35s ease both}
+.slide{display:grid;gap:24px;align-content:start;animation:in .3s ease both}
 @keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.slide{animation:none}nav button{transition:none}.bar i{transition:none!important}}
 .eyebrow{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--emerald)}
-h1,h2{margin:0;font-weight:600;letter-spacing:-.025em;text-wrap:balance;line-height:1.1}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.025em;text-wrap:balance;line-height:1.12}
 h1{font-size:var(--step-4)}
 h2{font-size:var(--step-3)}
-.lede{max-width:64ch;color:var(--muted);font-size:var(--step-1);margin:0}
+.lede{max-width:68ch;color:var(--muted);font-size:var(--step-1);margin:0}
 .lede strong{color:var(--fg);font-weight:500}
-.head{display:grid;gap:12px}
+.head{display:grid;gap:10px}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0;display:grid;gap:12px;align-content:start}
 .label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.big{font-size:clamp(1.9rem,1.4rem + 1.8vw,2.8rem);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.big{font-size:clamp(1.85rem,1.35rem + 1.7vw,2.65rem);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
 .big small{font-size:.45em;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:4px}
 .note{font-size:.85rem;color:var(--muted);margin:0}
 .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 code{font-family:var(--font-mono);font-size:.82em;background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--fg)}
 
-/* slide 1: capacity strip */
 .capacity{display:grid;gap:10px}
 .cap-track{position:relative;height:44px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10px),var(--surface-2);border:1px solid var(--line);overflow:hidden}
 .cap-fill{position:absolute;inset:0 auto 0 0;width:calc(50/30000*100%);min-width:3px;background:var(--emerald)}
 .cap-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--muted)}
 .cap-legend b{color:var(--emerald);font-weight:500}
 
-/* bar chart */
-.chart{display:grid;gap:18px;position:relative}
-.row{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:14px;align-items:center}
-.row .rl{font-size:.85rem;color:var(--muted)}
+.chart{display:grid;gap:16px;position:relative}
+.row{display:grid;grid-template-columns:minmax(0,175px) 1fr;gap:14px;align-items:center}
+.row .rl{font-size:.84rem;color:var(--muted)}
 .row .rl b{display:block;color:var(--fg);font-weight:500}
 .bar{position:relative;height:30px;background:var(--surface-2);border-radius:6px;border:1px solid var(--line)}
-.bar::after{content:"";position:absolute;left:52.4%;top:-5px;bottom:-5px;border-left:1.5px dashed var(--amber);z-index:2}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
-.bar .v{z-index:3;position:absolute;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:.8rem;font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}
-.plot{position:relative;display:grid;gap:18px}
-.baseline{position:absolute;top:-8px;bottom:-8px;border-left:1.5px dashed var(--amber);pointer-events:none}
-.baseline span{position:absolute;top:-22px;left:6px;font-family:var(--font-mono);font-size:.7rem;color:var(--amber);white-space:nowrap}
-.axis{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:14px}
+.bar::after{content:"";position:absolute;left:54.2%;top:-5px;bottom:-5px;border-left:1.5px dashed var(--amber);z-index:2}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.bar .v{z-index:3;position:absolute;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:.79rem;font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}
+.axis{display:grid;grid-template-columns:minmax(0,175px) 1fr;gap:14px}
 .ticks{position:relative;height:16px;font-family:var(--font-mono);font-size:.7rem;color:var(--dim)}
 .ticks span{position:absolute;transform:translateX(-50%)}
 .ticks span:first-child{transform:none}
@@ -89,41 +83,38 @@ code{font-family:var(--font-mono);font-size:.82em;background:var(--surface-2);bo
 .gap-callout{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .gap-callout .big{color:var(--rose)}
 
-/* slide 3: 50-cell grids */
-.models{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
-.model{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.models{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.model{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;display:grid;gap:10px;min-width:0}
 .model.win{border-color:rgba(52,211,153,.45);box-shadow:0 0 0 1px rgba(52,211,153,.12) inset}
 .model header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:nowrap}
-.model header b{font-weight:500;font-size:.9rem}
-.model header .mono{font-size:1.3rem;font-weight:500}
+.model header b{font-weight:500;font-size:.88rem}
+.model header .mono{font-size:1.22rem;font-weight:600}
 .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
 .cells i{aspect-ratio:1;border-radius:2px;border:1px solid var(--line-2);background:transparent}
 .cells i.hit{border-color:transparent}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:.85rem}
-th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.84rem}
+th,td{padding:10px 13px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
-thead th{font-family:var(--font-mono);font-weight:400;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+thead th{font-family:var(--font-mono);font-weight:400;font-size:.69rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
 tbody tr:last-child td{border-bottom:0}
-td.best{color:var(--emerald)}
-tr.champ td:first-child{color:var(--fg);font-weight:500}
+td.best{color:var(--emerald);font-weight:600}
+tr.champ td:first-child{color:var(--fg);font-weight:600}
 
-/* slide 4 */
 .stack{display:flex;height:46px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
-.stack div{display:flex;align-items:center;padding-inline:10px;font-family:var(--font-mono);font-size:.78rem;color:#06110c;white-space:nowrap;overflow:hidden;min-width:0}
+.stack div{display:flex;align-items:center;padding-inline:12px;font-family:var(--font-mono);font-size:.78rem;font-weight:600;color:#06110c;white-space:nowrap;overflow:hidden;min-width:0}
 .keys{display:grid;gap:10px}
 .key{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;font-size:.88rem}
 .key i{width:12px;height:12px;border-radius:3px;margin-top:5px}
 .key b{font-weight:500}
 .key p{margin:2px 0 0;color:var(--muted);font-size:.8rem}
 .key .mono{color:var(--muted)}
-.formula{font-family:var(--font-mono);font-size:.82rem;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.formula{font-family:var(--font-mono);font-size:.8rem;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;overflow-x:auto;white-space:nowrap}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pair>div{display:grid;gap:4px}
-.warn{border-left:2px solid var(--amber);padding-left:12px;font-size:.85rem;color:var(--muted);margin:0}
+.warn{border-left:2px solid var(--amber);padding-left:12px;font-size:.84rem;color:var(--muted);margin:0}
 .warn b{color:var(--amber);font-weight:500}
 
-/* slide 5 */
 .serp{display:grid;grid-template-columns:5fr 15fr 10fr;gap:4px}
 .tier{border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0;border:1px solid var(--line)}
 .tier .pos{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.05em;color:var(--muted)}
@@ -170,7 +161,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
   <header>
     <div class="brand">
       <b>Prioritizing Content Refresh Under Real-World Search Volatility</b>
-      <span>FlyRank ML Internship · Capstone · M. Akbar Pradana</span>
+      <span>FlyRank ML Internship &middot; Capstone (v2 Audited) &middot; M. Akbar Pradana</span>
     </div>
     <nav role="tablist" aria-label="Slides" id="tabs"></nav>
   </header>
@@ -180,57 +171,58 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
     <!-- 1 -->
     <section class="slide" data-title="Bottleneck" id="s1" role="tabpanel">
       <div class="head">
-        <div class="eyebrow">01 · The problem</div>
+        <div class="eyebrow">01 &middot; The problem</div>
         <h1>30,000 pages. 50 review slots.</h1>
-        <p class="lede">Editorial teams can deeply audit about <strong>50 URLs per weekly sprint</strong>. The question isn't whether pages decay. It's which 50 a human should open first, before a Page-1 article slides off and takes its traffic with it.</p>
+        <p class="lede">Editorial teams can deeply audit about <strong>50 URLs per weekly sprint</strong>. The operational question is not global accuracy across 30,000 rows. It is ranking precision in the top 50 on client domains the model has never seen.</p>
       </div>
 
       <div class="card capacity">
         <div class="label">Weekly capacity vs. inventory, drawn to scale</div>
         <div class="cap-track" role="img" aria-label="50 of 30,000 pages, 0.17 percent"><div class="cap-fill"></div></div>
-        <div class="cap-legend"><span><b>50 slots</b> = 0.17% of the inventory</span><span>30,000 active pages</span></div>
+        <div class="cap-legend"><span><b>50 slots</b> = 0.17% of the inventory</span><span>30,000 active pages across 32 clients</span></div>
       </div>
 
       <div class="grid g4">
-        <div class="card"><div class="label">Pages</div><div class="big">30,000</div><p class="note">Trailing 90-day Search Console + GA4 metrics</p></div>
-        <div class="card"><div class="label">Client domains</div><div class="big">32</div><p class="note">Multi-tenant: traffic scale varies wildly by client</p></div>
-        <div class="card"><div class="label">Test set</div><div class="big">3,419</div><p class="note">Pages from 7 clients the model never saw</p></div>
-        <div class="card"><div class="label">Base rate</div><div class="big">52.4<small>%</small></div><p class="note">Of test pages carry the decline label. Random picks hit about half.</p></div>
+        <div class="card"><div class="label">Pages</div><div class="big">30,000</div><p class="note">90-day Search Console + GA4 telemetry</p></div>
+        <div class="card"><div class="label">Client domains</div><div class="big">32</div><p class="note">Evaluated via 5-fold GroupKFold + 20 seeds</p></div>
+        <div class="card"><div class="label">Clean features</div><div class="big">13</div><p class="note">Collinear char_count dropped; pos=0 flagged</p></div>
+        <div class="card"><div class="label">Base rate</div><div class="big">54.2<small>%</small></div><p class="note">Dataset observed decline rate (random floor)</p></div>
       </div>
     </section>
 
     <!-- 2 -->
-    <section class="slide" data-title="The trap" id="s2" role="tabpanel" hidden>
+    <section class="slide" data-title="Validation" id="s2" role="tabpanel" hidden>
       <div class="head">
-        <div class="eyebrow">02 · The trap</div>
-        <h2>Random Forest looked superhuman, until it met new clients</h2>
-        <p class="lede">A random split puts pages from the same client in both train and test. The trees learned <strong>each client's traffic scale</strong>, not how content decays. Holding out whole clients exposed it.</p>
+        <div class="eyebrow">02 &middot; The validation trap</div>
+        <h2>Tree ensembles looked unbeatable until tested across unseen clients</h2>
+        <p class="lede">Random row splitting lets Random Forest memorize client traffic baselines (&gt;90% P@50). Stress-testing across <strong>5-fold GroupKFold</strong> and <strong>20 random client-holdout seeds</strong> exposes tree tail risk.</p>
       </div>
 
       <div class="card">
         <div class="legend">
-          <span><i style="background:var(--blue)"></i>Naive random split</span>
-          <span><i style="background:var(--rose)"></i>Client-holdout (7 unseen clients)</span>
-          <span><i style="background:transparent;border:1.5px dashed var(--amber)"></i>Base rate 52.4%</span>
+          <span><i style="background:var(--emerald)"></i>L2 Logistic Regression (clean 13)</span>
+          <span><i style="background:var(--blue)"></i>Random Forest (balanced_subsample)</span>
+          <span><i style="background:var(--rose)"></i>Worst-case client holdout floor</span>
+          <span><i style="background:transparent;border:1.5px dashed var(--amber)"></i>Dataset base rate 54.2%</span>
         </div>
         <div class="chart">
-          <div class="row"><div class="rl"><b>Precision@50</b>random split</div><div class="bar"><i data-w="94" style="background:var(--blue)"></i><span class="v" data-at="94">94.0% · 47/50</span></div></div>
-          <div class="row"><div class="rl"><b>Precision@50</b>client-holdout</div><div class="bar"><i data-w="46" style="background:var(--rose)"></i><span class="v" data-at="46">46.0% · 23/50</span></div></div>
-          <div class="row"><div class="rl"><b>Precision@100</b>random split</div><div class="bar"><i data-w="91" style="background:var(--blue)"></i><span class="v" data-at="91">91.0%</span></div></div>
-          <div class="row"><div class="rl"><b>Precision@100</b>client-holdout</div><div class="bar"><i data-w="43" style="background:var(--rose)"></i><span class="v" data-at="43">43.0%</span></div></div>
+          <div class="row"><div class="rl"><b>L2 LR &middot; 20-Seed Mean</b>floor 64%</div><div class="bar"><i data-w="83" style="background:var(--emerald)"></i><span class="v">83.0% &plusmn; 9.4%</span></div></div>
+          <div class="row"><div class="rl"><b>RF &middot; 20-Seed Mean</b>floor 48%</div><div class="bar"><i data-w="81.7" style="background:var(--blue)"></i><span class="v">81.7% &plusmn; 12.1%</span></div></div>
+          <div class="row"><div class="rl"><b>L2 LR &middot; 20-Seed Floor</b>worst unseen split</div><div class="bar"><i data-w="64" style="background:var(--emerald)"></i><span class="v">64.0% (stays +10 pp above base)</span></div></div>
+          <div class="row"><div class="rl"><b>RF &middot; 20-Seed Floor</b>worst unseen split</div><div class="bar"><i data-w="48" style="background:var(--rose)"></i><span class="v">48.0% (falls below base rate)</span></div></div>
           <div class="axis"><span></span><div class="ticks"><span style="left:0">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100%</span></div></div>
         </div>
       </div>
 
       <div class="grid g2">
         <div class="card">
-          <div class="gap-callout"><div class="big">−48 pts</div><div class="label">P@50 drop, same model</div></div>
-          <p class="note">On unseen clients the forest's top 50 hit less often than picking at random (46% vs 52.4%). ROC-AUC fell from 0.759 to 0.664.</p>
+          <div class="gap-callout"><div class="big">+24 pts</div><div class="label">Seed 42 P@50 lead (LR 86% vs RF 62%)</div></div>
+          <p class="note">On the Seed 42 holdout (6,163 pages, 7 unseen clients), L2 LR beats Random Forest by +24 pp on P@50 and wins ROC-AUC significantly (DeLong diff +0.0217, <em>z</em> = 3.95, <em>p</em> = 0.0001).</p>
         </div>
         <div class="card">
-          <div class="label">Confession test</div>
-          <p class="note" style="color:var(--fg)">Injecting the label source <code>trend_pct</code> as a feature sends ROC-AUC to <span class="mono">1.000</span> and P@50 to <span class="mono">100%</span>.</p>
-          <p class="note">The pipeline catches leakage when it's there, and the final 13-feature set doesn't contain it.</p>
+          <div class="label">Feature hygiene mattered</div>
+          <p class="note" style="color:var(--fg)">Dropping collinear <code>char_count</code> (<em>r</em> = 0.971) and flagging 1,205 unranked <code>avg_position = 0</code> rows lifted 5-fold GroupKFold LR P@50 from <span class="mono">77.6%</span> to <span class="mono">79.6%</span>.</p>
+          <p class="note">Confession test: injecting <code>trend_pct</code> sends holdout ROC-AUC to <span class="mono">1.000</span>, proving zero leakage in the final 13 features.</p>
         </div>
       </div>
     </section>
@@ -238,66 +230,64 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
     <!-- 3 -->
     <section class="slide" data-title="Champion" id="s3" role="tabpanel" hidden>
       <div class="head">
-        <div class="eyebrow">03 · The champion</div>
-        <h2>Why monotonic weights won: 76% Precision@50</h2>
-        <p class="lede">L2-regularized Logistic Regression gives every feature one direction of effect: older, less-visible pages carry more risk, whatever the client. That rule <strong>transfers to clients with a different traffic scale</strong>. Tree splits tuned to training-client scale don't.</p>
+        <div class="eyebrow">03 &middot; The champion</div>
+        <h2>Clean L2 Logistic Regression: 79.6% 5-Fold P@50, 86% Seed 42</h2>
+        <p class="lede">Standardized LR weights reveal what actually predicts decay: <strong>high impressions (+0.880) paired with lagging clicks (&minus;0.540) and active rankings (<code>is_unranked</code> &minus;0.598)</strong> raise risk, while established evergreen age (&minus;0.298) is protective.</p>
       </div>
 
       <div class="models" id="models"></div>
-      <p class="note">Each grid is one model's top-50 queue on the 7 held-out clients. Filled cells count true decliners; they show the count, not their rank order.</p>
+      <p class="note">Each 50-cell grid shows confirmed decliners in the Seed 42 holdout Top-50 queue (6,163 unseen-client pages; base rate 51.1%).</p>
 
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Model</th><th>Precision@50</th><th>Precision@100</th><th>ROC-AUC</th><th>Avg precision</th><th>Recall</th><th>F1</th></tr></thead>
+          <thead><tr><th>Model (Clean 13 Features)</th><th>5-Fold P@50</th><th>5-Fold P@100</th><th>5-Fold AUC</th><th>Seed 42 P@50</th><th>20-Seed Floor</th></tr></thead>
           <tbody>
-            <tr class="champ"><td>Logistic Regression (L2)</td><td class="best">76.0%</td><td class="best">78.0%</td><td>0.658</td><td class="best">0.660</td><td>0.576</td><td>0.613</td></tr>
-            <tr><td>Decision Tree (depth 5)</td><td>70.0%</td><td>61.0%</td><td>0.654</td><td>0.623</td><td>0.619</td><td>0.632</td></tr>
-            <tr><td>Random Forest (200 × depth 10)</td><td>46.0%</td><td>43.0%</td><td class="best">0.664</td><td>0.628</td><td class="best">0.772</td><td class="best">0.689</td></tr>
-            <tr><td>Heuristic baseline (W04)</td><td>42.0%</td><td>50.0%</td><td>0.600</td><td>0.570</td><td>0.581</td><td>0.595</td></tr>
+            <tr class="champ"><td>L2 Logistic Regression</td><td class="best">79.6% &plusmn; 12.2%</td><td class="best">77.2%</td><td>0.676</td><td class="best">86.0%</td><td class="best">64%</td></tr>
+            <tr><td>Random Forest (balanced_subsample)</td><td>75.6% &plusmn; 11.1%</td><td>73.6%</td><td class="best">0.682</td><td>62.0%</td><td>48%</td></tr>
+            <tr><td>Decision Tree (depth 5)</td><td>61.6% &plusmn; 14.1%</td><td>61.4%</td><td>0.647</td><td>52.0%</td><td>n/a</td></tr>
+            <tr><td>Heuristic Baseline (rule-based)</td><td>45.2% &plusmn; 14.9%</td><td>46.2%</td><td>0.598</td><td>32.0%</td><td>n/a</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">The forest still wins ROC-AUC and recall, so it's better at sweeping the whole at-risk population. For a 50-slot queue, the top of the ranking is what matters, and there the linear model is 1.8× the baseline.</p>
     </section>
 
     <!-- 4 -->
     <section class="slide" data-title="Playbook" id="s4" role="tabpanel" hidden>
       <div class="head">
-        <div class="eyebrow">04 · The playbook</div>
-        <h2>A score becomes a queue an editor can work</h2>
-        <p class="lede">Every page in the top 50 gets a <strong>reason code</strong> and a <strong>prescribed action</strong>, mapped from its SERP position and click-through rate.</p>
+        <div class="eyebrow">04 &middot; The playbook</div>
+        <h2>Visibility gating keeps 84% P@50 and kills Page-8 noise</h2>
+        <p class="lede">Multiplying <em>P</em>(decay) by log impressions drops precision and drags in position-76 outliers. Gating first to <strong>SERP positions 1&ndash;20 and &ge;500 impressions</strong>, then ranking by pure L2 LR <em>P</em>(decay), keeps precision high and every pick actionable.</p>
       </div>
 
       <div class="grid g2">
         <div class="card">
-          <div class="label">Action mix · top 50 queue</div>
-          <div class="stack" role="img" aria-label="32 urgent refresh, 11 snippet optimization, 7 routine review">
-            <div style="flex:32;background:var(--emerald)">32 · 64%</div>
-            <div style="flex:11;background:var(--blue)">11 · 22%</div>
-            <div style="flex:7;background:var(--muted)">7</div>
+          <div class="label">Recommended Visibility-Gated Action Mix (Seed 42 Top-50)</div>
+          <div class="stack" role="img" aria-label="40 snippet and meta optimizations, 10 urgent page-1 refreshes">
+            <div style="flex:40;background:var(--amber)">40 &middot; 80%</div>
+            <div style="flex:10;background:var(--rose)">10 &middot; 20%</div>
           </div>
           <div class="keys">
-            <div class="key"><i style="background:var(--emerald)"></i><div><b>Urgent Refresh &amp; Title Defense</b><p>Page 1 (position 1–10), P(decay) ≥ 0.50 · <code>page_one_decay_risk</code></p></div><span class="mono">32</span></div>
-            <div class="key"><i style="background:var(--blue)"></i><div><b>Optimize Snippet &amp; Meta Tags</b><p>Striking distance (position 11–20), CTR &lt; 0.5%, ≥ 500 impressions · <code>low_ctr_visible_page</code></p></div><span class="mono">11</span></div>
-            <div class="key"><i style="background:var(--muted)"></i><div><b>Routine Editorial Review</b><p>General decay signals</p></div><span class="mono">7</span></div>
+            <div class="key"><i style="background:var(--amber)"></i><div><b>Optimize Snippet &amp; Meta Tags</b><p>Visible pages (pos 1&ndash;20, &ge;500 impr) with lagging CTR &lt; 0.30% &middot; <code>low_ctr_visible_page</code></p></div><span class="mono">40</span></div>
+            <div class="key"><i style="background:var(--rose)"></i><div><b>Urgent Refresh &amp; Title Defense</b><p>Page 1 (pos 1&ndash;10, &ge;500 impr) showing staleness or age risk &middot; <code>page_one_decay_risk</code></p></div><span class="mono">10</span></div>
           </div>
+          <p class="note">42 of 50 pages confirmed declining (84.0% P@50), median 3,484 impressions, max SERP position 18.6.</p>
         </div>
 
         <div class="card">
-          <div class="label">Two ways to order the same 3,419 pages</div>
+          <div class="label">Queue Policy Comparison (Seed 42 Holdout)</div>
           <div class="pair">
-            <div><span class="note">Pure model</span><div class="formula">rank by P(decay)</div></div>
-            <div><span class="note">Exposure-weighted</span><div class="formula">P(decay) × log(1 + impr₉₀d)</div></div>
+            <div><span class="note">Visibility-Gated Pure</span><div class="formula">Pos 1&ndash;20, Impr &ge;500 &rarr; P(decay)</div></div>
+            <div><span class="note">Un-Gated Exposure</span><div class="formula">P(decay) &times; log(1 + impr)</div></div>
           </div>
           <div class="pair">
-            <div><div class="label">Precision@50</div><div class="big" style="color:var(--emerald)">76<small>%</small></div></div>
-            <div><div class="label">Precision@50</div><div class="big">54<small>%</small></div></div>
+            <div><div class="label">Precision@50</div><div class="big" style="color:var(--emerald)">84<small>%</small></div></div>
+            <div><div class="label">Precision@50</div><div class="big" style="color:var(--rose)">74<small>%</small></div></div>
           </div>
           <div class="pair">
-            <div><div class="label">Median impressions</div><div class="big mono" style="font-size:1.6rem">1,684</div></div>
-            <div><div class="label">Median impressions</div><div class="big mono" style="font-size:1.6rem;color:var(--blue)">7,382 <small>4.4×</small></div></div>
+            <div><div class="label">Max SERP Position</div><div class="big mono" style="font-size:1.55rem;color:var(--emerald)">18.6</div></div>
+            <div><div class="label">Max SERP Position</div><div class="big mono" style="font-size:1.55rem;color:var(--rose)">76.4 <small>Page 8</small></div></div>
           </div>
-          <p class="warn"><b>Trade-off:</b> weighting by exposure puts 4.4× more traffic in the queue, but its 54% precision sits barely above the 52.4% base rate. Use it to protect high-traffic assets, not as the accuracy story.</p>
+          <p class="warn"><b>Why gating wins:</b> Un-gated exposure multiplication elevates deep position-76 URLs with high raw impressions. Visibility gating keeps 100% of weekly slots on Pages 1&ndash;2 at 84% precision.</p>
         </div>
       </div>
     </section>
@@ -305,39 +295,38 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
     <!-- 5 -->
     <section class="slide" data-title="Governance" id="s5" role="tabpanel" hidden>
       <div class="head">
-        <div class="eyebrow">05 · Governance</div>
-        <h2>The model ranks. People decide.</h2>
-        <p class="lede">Review authority scales with what a page stands to lose. The higher it ranks, the more senior the sign-off.</p>
+        <div class="eyebrow">05 &middot; Governance &amp; deterministic CLI</div>
+        <h2>The model ranks. People decide. Zero LLM hallucinations.</h2>
+        <p class="lede">Review authority scales with search position, and the accompanying <strong>Search Scout CLI (v2)</strong> serves unified L2 LR probabilities directly from Python with 6 passing pytest evals.</p>
       </div>
 
       <div>
-        <div class="label" style="margin-bottom:10px">Review tier by SERP position · widths follow position ranges 1–5, 6–20, 21–30+</div>
+        <div class="label" style="margin-bottom:10px">Review tier by SERP position</div>
         <div class="serp">
-          <div class="tier t1"><span class="pos">POSITION 1–5</span><b>Tier 1 · High stakes</b><p>Senior Editor and SEO Director sign off before live text is touched.</p></div>
-          <div class="tier t2"><span class="pos">POSITION 6–20</span><b>Tier 2 · Standard review</b><p>Senior Copywriter or Content Specialist.</p></div>
-          <div class="tier t3"><span class="pos">POSITION 21+</span><b>Tier 3 · Routine</b><p>Delegable to a junior editor or freelancer.</p></div>
+          <div class="tier t1"><span class="pos">POSITION 1&ndash;5</span><b>Tier 1 &middot; High stakes</b><p>SEO Director and Senior Editor sign off before live text changes.</p></div>
+          <div class="tier t2"><span class="pos">POSITION 6&ndash;20</span><b>Tier 2 &middot; Standard review</b><p>Senior Content Specialist handles snippet and factual refresh.</p></div>
+          <div class="tier t3"><span class="pos">POSITION 21+</span><b>Tier 3 &middot; Excluded from sprint</b><p>Handled only in quarterly audits; never crowds weekly slots.</p></div>
         </div>
       </div>
 
       <div class="grid g2">
         <div class="card">
-          <div class="label">The no-go list · never automated</div>
+          <div class="label">The no-go list &middot; never automated</div>
           <ul class="nogo">
-            <li><div><b>No unsupervised AI overwrite</b><span>Queue output never pipes straight into an LLM that rewrites live pages.</span></div></li>
-            <li><div><b>No automated 301s or bulk deletion</b><span>Removing URLs can kill external backlinks that hold up domain authority.</span></div></li>
-            <li><div><b>No padding short utility pages</b><span>Calculators, FAQ, contact and policy pages are short on purpose.</span></div></li>
-            <li><div><b>No auto-swapped snippets</b><span>Meta tags follow brand and conversion intent, not keyword stuffing.</span></div></li>
+            <li><div><b>No unsupervised AI overwrite</b><span>Queue output never pipes straight into an LLM that edits live pages.</span></div></li>
+            <li><div><b>No automated 301s or bulk deletion</b><span>Removing URLs risks destroying inbound backlink authority.</span></div></li>
+            <li><div><b>No causal rank guarantees</b><span>CLI explicitly refuses speculative Google ranking promises.</span></div></li>
           </ul>
         </div>
         <div class="card">
-          <div class="label">When the playbook expires</div>
+          <div class="label">Operational controls &amp; CLI verification</div>
           <div class="triggers">
-            <div><span>Google core update shifts organic CTR baselines</span><b>retrain</b></div>
-            <div><span>Editor-checked precision two sprints in a row</span><b>&lt; 55%</b></div>
-            <div><span>Scheduled retrain, client-holdout validated</span><b>every 90 days</b></div>
-            <div><span>Pass bar on new clients</span><b>P@50 ≥ 70%</b></div>
+            <div><span>Search Scout CLI (v2) unified L2 LR score</span><b>pytest 6/6</b></div>
+            <div><span>Human-checked sprint precision alert</span><b>&lt; 55% (2x)</b></div>
+            <div><span>Scheduled retrain on grouped client splits</span><b>90 days</b></div>
+            <div><span>Promotion gate on 5-fold GroupKFold</span><b>P@50 &ge; 70%</b></div>
           </div>
-          <p class="note">Claims stay observational. This ranks pages for review; it doesn't prove a refresh causes recovery.</p>
+          <p class="note">One 90-day snapshot cannot separate seasonal dips from structural decay. All claims stay observational.</p>
         </div>
       </div>
     </section>
@@ -345,13 +334,13 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 
   <footer>
     <div class="ctrl">
-      <button id="prev" type="button">← Prev</button>
+      <button id="prev" type="button">&larr; Prev</button>
       <span class="count" id="count">1 / 5</span>
-      <button id="next" type="button">Next →</button>
-      <span class="kbd">← → keys</span>
+      <button id="next" type="button">Next &rarr;</button>
+      <span class="kbd">&larr; &rarr; keys</span>
     </div>
     <div class="links">
-      <a href="https://devaaldo.github.io/flyrank-ml/" target="_blank" rel="noopener">Deployed paper</a>
+      <a href="index.html">Research paper</a>
       <a href="https://github.com/Devaaldo/flyrank-ml" target="_blank" rel="noopener">Repository</a>
       <span>Data: <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank AI</a></span>
     </div>
@@ -365,18 +354,17 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
   var cur=0;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // model grids
   var models=[
-    {name:'Logistic Regression',hit:38,c:'var(--emerald)',win:true},
-    {name:'Decision Tree',hit:35,c:'var(--blue)'},
-    {name:'Random Forest',hit:23,c:'var(--rose)'},
-    {name:'Heuristic baseline',hit:21,c:'var(--muted)'}
+    {name:'L2 Logistic Regression',hit:43,c:'var(--emerald)',win:true},
+    {name:'Random Forest',hit:31,c:'var(--blue)'},
+    {name:'Decision Tree',hit:26,c:'var(--amber)'},
+    {name:'Heuristic baseline',hit:16,c:'var(--muted)'}
   ];
   var mw=document.getElementById('models');
   models.forEach(function(m){
     var d=document.createElement('div');d.className='model'+(m.win?' win':'');
     var cells='';for(var i=0;i<50;i++){cells+=i<m.hit?'<i class="hit" style="background:'+m.c+'"></i>':'<i></i>';}
-    d.innerHTML='<header><b>'+m.name+'</b><span class="mono" style="color:'+m.c+'">'+m.hit+'/50</span></header><div class="cells" role="img" aria-label="'+m.hit+' of 50 correct">'+cells+'</div>';
+    d.innerHTML='<header><b>'+m.name+'</b><span class="mono" style="color:'+m.c+'">'+m.hit+'/50</span></header><div class="cells" role="img" aria-label="'+m.hit+' of 50 confirmed declining">'+cells+'</div>';
     mw.appendChild(d);
   });
 
@@ -417,7 +405,6 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
     else if(e.key==='Home'){go(0)}else if(e.key==='End'){go(slides.length-1)}
   });
   var m=/^#s([1-5])$/.exec(location.hash||'');
-  // set bars visible at rest for slide 2 before first show
   slides.forEach(function(s){if(s.querySelector('.bar'))bars(s,true)});
   go(m?+m[1]-1:0);
 })();

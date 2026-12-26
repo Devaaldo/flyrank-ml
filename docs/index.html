@@ -4,34 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prioritizing Content Refresh Under Real-World Search Volatility | FlyRank Research</title>
-  <meta name="description" content="Research paper on machine learning prioritization for enterprise content refresh, comparing monotonic regularization and tree ensembles on multi-tenant search data.">
+  <meta name="description" content="Empirical benchmark of content decay prioritization across 30,000 multi-tenant search pages using 5-fold client-grouped CV, 20-seed holdouts, and visibility-gated triage.">
   <meta name="author" content="Muhammad Akbar Pradana">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  
+
   <style>
     :root {
       --bg: #ffffff;
       --text: #1e293b;
-      --text-muted: #64748b;
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
+      --text-muted: #475569;
+      --primary: #0b2545;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
       --border: #e2e8f0;
       --card-bg: #f8fafc;
-      --danger: #dc2626;
-      --success: #16a34a;
+      --danger: #b42318;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-serif: 'Newsreader', Georgia, Cambria, serif;
       --font-mono: 'JetBrains Mono', Menlo, Consolas, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background-color: var(--bg);
@@ -43,15 +40,15 @@
     }
 
     .container {
-      max-width: 840px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 48px 24px 96px;
     }
 
     header {
-      margin-bottom: 40px;
+      margin-bottom: 36px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 32px;
+      padding-bottom: 28px;
     }
 
     .badge-bar {
@@ -62,7 +59,7 @@
     }
 
     .badge {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -76,17 +73,17 @@
     .badge.highlight {
       background: var(--accent-soft);
       color: var(--accent);
-      border-color: #bfdbfe;
+      border-color: #99f6e4;
     }
 
     h1 {
       font-family: var(--font-serif);
-      font-size: 2.35rem;
+      font-size: 2.3rem;
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.22;
       color: var(--primary);
-      margin-bottom: 20px;
-      letter-spacing: -0.01em;
+      margin-bottom: 18px;
+      letter-spacing: -0.015em;
     }
 
     .authors-meta {
@@ -95,23 +92,14 @@
       line-height: 1.6;
     }
 
-    .authors-meta strong {
-      color: var(--primary);
-    }
-
-    .authors-meta a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .authors-meta a:hover {
-      text-decoration: underline;
-    }
+    .authors-meta strong { color: var(--primary); }
+    .authors-meta a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .authors-meta a:hover { text-decoration: underline; }
 
     .nav-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 18px;
       margin-top: 20px;
       padding-top: 16px;
       border-top: 1px dashed var(--border);
@@ -121,55 +109,86 @@
     .nav-links a {
       color: var(--primary);
       text-decoration: none;
-      font-weight: 500;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    .nav-links a:hover {
-      color: var(--accent);
+    .nav-links a:hover { color: var(--accent); }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 32px;
     }
 
-    /* Abstract Card */
+    .kpi {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
     .abstract-card {
       background: var(--card-bg);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--primary);
       border-radius: 0 8px 8px 0;
       padding: 24px 28px;
-      margin-bottom: 48px;
+      margin-bottom: 44px;
       border-top: 1px solid var(--border);
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
 
     .abstract-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--accent);
+      color: var(--primary);
       margin-bottom: 10px;
     }
 
     .abstract-text {
       font-family: var(--font-serif);
-      font-size: 1.05rem;
-      line-height: 1.65;
+      font-size: 1.04rem;
+      line-height: 1.66;
       color: #334155;
     }
 
-    /* Typography & Sections */
-    section {
-      margin-bottom: 48px;
-    }
+    section { margin-bottom: 44px; }
 
     h2 {
       font-family: var(--font-sans);
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 700;
       color: var(--primary);
-      margin: 40px 0 16px;
+      margin: 36px 0 14px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
       letter-spacing: -0.01em;
@@ -181,39 +200,30 @@
     .section-num {
       color: var(--text-muted);
       font-weight: 500;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     h3 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 600;
       color: var(--primary);
-      margin: 24px 0 12px;
+      margin: 22px 0 10px;
     }
 
-    p {
+    p { margin-bottom: 14px; color: #334155; }
+    p:last-child { margin-bottom: 0; }
+
+    ul, ol {
+      margin-left: 22px;
       margin-bottom: 16px;
       color: #334155;
     }
 
-    p:last-child {
-      margin-bottom: 0;
-    }
+    li { margin-bottom: 8px; }
 
-    ul, ol {
-      margin-left: 24px;
-      margin-bottom: 18px;
-      color: #334155;
-    }
-
-    li {
-      margin-bottom: 8px;
-    }
-
-    /* Tables */
     .table-container {
       overflow-x: auto;
-      margin: 24px 0;
+      margin: 20px 0;
       border: 1px solid var(--border);
       border-radius: 6px;
     }
@@ -221,32 +231,28 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 14px;
+      font-size: 13.8px;
       text-align: left;
+      font-variant-numeric: tabular-nums;
     }
 
     th {
       background: #f1f5f9;
       color: var(--primary);
       font-weight: 600;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-bottom: 2px solid var(--border);
       white-space: nowrap;
     }
 
     td {
-      padding: 10px 14px;
+      padding: 10px 13px;
       border-bottom: 1px solid var(--border);
       color: #334155;
     }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:nth-child(even) td {
-      background: #fafafa;
-    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fafafa; }
 
     .table-highlight td {
       background: var(--accent-soft) !important;
@@ -254,80 +260,79 @@
       color: var(--primary);
     }
 
-    /* Callout & Figures */
     .callout {
-      background: #f8fafc;
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 18px 20px;
-      margin: 20px 0;
+      padding: 16px 20px;
+      margin: 18px 0;
     }
 
     .callout.warning {
-      background: #fffbeb;
-      border-color: #fef3c7;
-      border-left: 4px solid #f59e0b;
+      background: var(--warn-bg);
+      border-color: #fde68a;
+      border-left: 4px solid var(--warn-border);
     }
 
     .figure-card {
-      margin: 32px 0;
+      margin: 28px 0;
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
       background: #ffffff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
     .figure-card img {
       width: 100%;
       height: auto;
       display: block;
-      background: #f8fafc;
+      background: #fafbfd;
     }
 
     .figure-caption {
       padding: 12px 16px;
-      font-size: 13.5px;
+      font-size: 13.2px;
       color: var(--text-muted);
       border-top: 1px solid var(--border);
       background: #fdfdfd;
-      text-align: center;
     }
 
     code {
       font-family: var(--font-mono);
-      font-size: 0.9em;
+      font-size: 0.88em;
       background: #f1f5f9;
       padding: 2px 6px;
       border-radius: 4px;
-      color: #0f172a;
+      color: var(--primary);
     }
 
     pre code {
       display: block;
-      padding: 16px;
+      padding: 14px 16px;
       background: #0f172a;
       color: #f8fafc;
       border-radius: 6px;
       overflow-x: auto;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.5;
+      margin: 12px 0 16px;
     }
 
     footer {
-      margin-top: 64px;
-      padding-top: 32px;
+      margin-top: 56px;
+      padding-top: 28px;
       border-top: 2px solid var(--border);
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-muted);
       line-height: 1.6;
     }
 
     @media (max-width: 640px) {
-      h1 { font-size: 1.85rem; }
+      h1 { font-size: 1.75rem; }
       .container { padding: 24px 16px 64px; }
-      table { font-size: 13px; }
-      th, td { padding: 8px 10px; }
+      table { font-size: 12.8px; }
+      th, td { padding: 8px 9px; }
     }
   </style>
 </head>
@@ -336,365 +341,322 @@
 <div class="container">
   <header>
     <div class="badge-bar">
-      <span class="badge highlight">Research Paper</span>
-      <span class="badge">Machine Learning Track</span>
-      <span class="badge">Peer Validation</span>
+      <span class="badge highlight">Research Paper (v2 Audited)</span>
       <span class="badge">FlyRank ML-11 Capstone</span>
+      <span class="badge">5-Fold GroupKFold + 20-Seed Holdout</span>
     </div>
 
-    <h1>Prioritizing Content Refresh Under Real-World Search Volatility: Monotonic Regularization Outperforms Tree Ensembles on Unseen Multi-Tenant Web Domains</h1>
+    <h1>Prioritizing Content Refresh Under Real-World Search Volatility: Client-Grouped Validation, Feature Hygiene, and Visibility-Gated Triage</h1>
 
     <div class="authors-meta">
-      <strong>Muhammad Akbar Pradana</strong> &middot; Machine Learning Intern @ FlyRank AI<br>
-      Dataset: <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank Production Search Dataset</a> &middot; Publication Date: October 2026<br>
-      Evaluation: Client-Holdout Validation Scheme (30,000 Active Content Records, 32 Enterprise Tenants)
+      <strong>Muhammad Akbar Pradana</strong> &middot; Machine Learning Intern, FlyRank AI<br>
+      Dataset: <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank AI Research Dataset</a> (30,000 pages, 32 enterprise client domains) &middot; Audited Edition: December 2026
     </div>
 
     <div class="nav-links">
-      <a href="https://github.com/Devaaldo/flyrank-ml" target="_blank" rel="noopener">
-        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub Repository
-      </a>
-      <a href="https://github.com/Devaaldo/flyrank-ml/blob/main/work/notebooks/capstone.ipynb" target="_blank" rel="noopener">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-        Capstone Notebook
-      </a>
-      <a href="deck.html" target="_blank" rel="noopener">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path d="M10 9l5 3-5 3V9z"/></svg>
-        Interactive Slide Deck
-      </a>
-      <a href="deck.html" target="_blank" rel="noopener">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path d="M10 9l5 3-5 3V9z"/></svg>
-        Interactive Slide Deck
-      </a>
-      <a href="https://huggingface.co/datasets/FlyRank/internship-warehouse" target="_blank" rel="noopener">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7z"/><path d="M9 12h6"/></svg>
-        Hugging Face Dataset
-      </a>
+      <a href="https://github.com/Devaaldo/flyrank-ml" target="_blank" rel="noopener">GitHub Repository</a>
+      <a href="https://github.com/Devaaldo/flyrank-ml/blob/main/work/notebooks/capstone.ipynb" target="_blank" rel="noopener">Capstone Notebook</a>
+      <a href="deck.html">Interactive 5-Slide Deck</a>
+      <a href="https://github.com/Devaaldo/flyrank-ml/tree/main/agent" target="_blank" rel="noopener">Search Scout CLI (v2)</a>
     </div>
   </header>
 
-  <!-- Section 0: Abstract -->
-  <div class="abstract-card">
-    <div class="abstract-title">Abstract</div>
-    <div class="abstract-text">
-      In enterprise search engine optimization (SEO), editorial teams operate under strict weekly review constraints (~50 URLs per sprint), requiring automated prioritization to triage decaying content before search visibility is irreversibly lost. Analyzing the FlyRank multi-tenant search dataset (30,000 active web pages spanning 32 client domains with trailing 90-day Search Console and GA4 metrics), we evaluate content decay dynamics and model generalization. We benchmark transparent heuristic rules against shallow decision trees, Random Forest ensembles, and L2-regularized Logistic Regression evaluated strictly under a grouped <strong>Client-Holdout validation scheme</strong> (25 training clients vs. 7 completely unseen test clients) to prevent multi-tenant domain memorization. While Random Forest models achieved a deceptively high 94.0% Precision@50 under naive random splits, their performance collapsed by 48.0 percentage points to 46.0% on unseen domains; in contrast, L2-regularized Logistic Regression maintained strong generalization, delivering <strong>76.0% Precision@50</strong> (a 1.8&times; lift over the 42.0% heuristic baseline). We translate these calibrated scores into an operational Content Action Playbook featuring diagnostic Reason Codes, a 3-tier human governance protocol, and an exposure-weighted priority queue protecting 7,382 median impressions per flagged article.
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">5-Fold GroupKFold P@50</div>
+      <div class="kpi-val">79.6% &plusmn; 12.2%</div>
+      <div class="kpi-sub">L2 LR vs 45.2% heuristic (base 54.2%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">20-Seed Holdout Floor</div>
+      <div class="kpi-val">64% vs 48%</div>
+      <div class="kpi-sub">LR min floor vs RF tail collapse</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Seed 42 DeLong AUC</div>
+      <div class="kpi-val">p = 0.0001</div>
+      <div class="kpi-sub">LR 86.0% vs RF 62.0% P@50</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Visibility-Gated Queue</div>
+      <div class="kpi-val">84.0% P@50</div>
+      <div class="kpi-sub">Pos 1&ndash;20, &ge;500 impr, zero Page-8 noise</div>
     </div>
   </div>
 
-  <!-- Section 1: Introduction -->
+  <div class="abstract-card">
+    <div class="abstract-title">Abstract</div>
+    <div class="abstract-text">
+      Enterprise SEO teams manage tens of thousands of URLs, yet human editors can deeply review only about 50 articles per weekly sprint (0.17% of a 30,000-page catalog). Using the FlyRank multi-tenant search dataset (30,000 pages across 32 client domains with 90-day Google Search Console and GA4 telemetry, 54.2% observed decline base rate), we evaluate content decay ranking under strict client-grouped splits so no tenant domain crosses train and test. Fixing two data defects (removing collinear <code>char_count</code>, <em>r</em> = 0.971 with <code>word_count</code>, and separating 1,205 unranked <code>avg_position = 0</code> rows via <code>is_unranked</code>) lifts 5-fold <code>GroupKFold</code> Precision@50 for L2-regularized Logistic Regression from 77.6% to <strong>79.6% &plusmn; 12.2%</strong>, ahead of balanced Random Forest (75.6% &plusmn; 11.1%), Decision Tree (61.6%), and a rule-based baseline (45.2%). Across 20 random 80/20 client holdouts, L2 Logistic Regression averages 83.0% &plusmn; 9.4% and never drops below 64%, whereas Random Forest drops to 48% on its worst seed (below the 54.6% average base rate). On the Seed 42 holdout (<em>N</em> = 6,163 across 7 unseen clients), L2 LR reaches 86.0% P@50 (95% CI [76.0%, 94.0%]) vs 62.0% for Random Forest (DeLong ROC-AUC difference +0.0217, <em>z</em> = 3.95, <em>p</em> = 0.0001). Finally, we show that multiplying <em>P</em>(decay) by log impressions degrades precision to 74.0% and pulls Page-8 outliers (position 76.4); filtering candidates to positions 1&ndash;20 with &ge;500 impressions before ranking by pure <em>P</em>(decay) preserves <strong>84.0% Precision@50</strong> with transparent reason codes and a 3-tier human governance workflow.
+    </div>
+  </div>
+
   <section id="introduction">
-    <h2><span class="section-num">1.</span> Introduction & Problem Statement</h2>
+    <h2><span class="section-num">1.</span> Problem Statement & Capacity Constraint</h2>
     <p>
-      For enterprise web operations managing portfolios exceeding tens of thousands of indexed articles, organic search performance decay represents an asymmetric operational risk. Search traffic decay does not occur uniformly; rather, high-ranking assets on Google Page 1 (positions 1–10) that experience algorithmic or competitive drift account for disproportionate drops in inbound revenue.
+      Organic search decay hits a portfolio unevenly. When a high-impression Page-1 page (positions 1&ndash;10) loses relevance or click share, inbound traffic drops far faster than on deep unranked articles. Yet editorial teams face a fixed weekly ceiling of roughly 50 article audits.
     </p>
     <p>
-      However, editorial production capacity is inherently bounded. A typical digital publishing team can thoroughly audit and rewrite approximately 30 to 50 comprehensive articles per weekly sprint. Consequently, the operational challenge is not merely predicting whether an article will eventually decline, but determining:
-    </p>
-    <ul>
-      <li><strong>Which specific pages must be reviewed first?</strong> Ranking pages by imminent downside risk.</li>
-      <li><strong>Why is the page flagged?</strong> Providing human editors with grounded root-cause diagnostics rather than opaque numerical scores.</li>
-      <li><strong>How to avoid false alarm fatigue?</strong> Ensuring that at least 70% of prioritized triage recommendations represent genuine decay cases.</li>
-    </ul>
-    <p>
-      In this study, we prove that standard machine learning workflows suffer from severe data leakage when applied to multi-tenant publishing environments, and demonstrate that constrained monotonic regularization provides the necessary stability for real-world enterprise deployment.
+      Because only 0.17% of a 30,000-URL inventory can be touched in a single sprint, global accuracy across all 30,000 pages is secondary. The operational objective is ranking precision at the top of the queue (<strong>Precision@50</strong> and <strong>Precision@100</strong>) on client domains the model has never seen, paired with clear root-cause diagnostics for human editors.
     </p>
   </section>
 
-  <!-- Section 2: Data -->
   <section id="data">
-    <h2><span class="section-num">2.</span> Dataset & Public-Safe Data Sanitation</h2>
+    <h2><span class="section-num">2.</span> Dataset & Feature Hygiene Fixes</h2>
     <p>
-      Our analysis is conducted on the FlyRank production research dataset (<code>content_refresh_anonymized.csv</code>), comprising <strong>30,000 anonymized content records across 32 enterprise client domains</strong>. The dataset spans integrated telemetry from Google Search Console (GSC) and Google Analytics 4 (GA4).
+      We analyze the anonymized research export (<code>data/raw/content_refresh_anonymized.csv</code>), containing <strong>30,000 unique content items across 32 pseudonymized enterprise domains</strong>. All URLs, client names, and query strings are pre-hashed (e.g., <code>client_f369cb89fc</code>, <code>content_c8e9d6ab9013</code>).
     </p>
 
     <div class="table-container">
       <table>
         <thead>
           <tr>
-            <th>Telemetry System</th>
-            <th>Primary Observed Signals</th>
-            <th>Granularity & Window</th>
+            <th>Telemetry Source</th>
+            <th>Features Retained in Clean 13-Feature Set</th>
+            <th>Window / Treatment</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>Google Search Console</strong></td>
-            <td>Impressions, Clicks, Average SERP Position, CTR, Days Visible</td>
-            <td>Rolling 90-day aggregate snapshot</td>
+            <td><code>log_impressions_90d</code>, <code>log_clicks_90d</code>, <code>days_with_impressions</code>, <code>avg_position_clean</code>, <code>is_unranked</code>, <code>ctr</code></td>
+            <td>90-day aggregate; log(1 + <em>x</em>) on volumes; <code>avg_position &le; 0</code> mapped to 100.0 + binary flag</td>
           </tr>
           <tr>
             <td><strong>Google Analytics 4</strong></td>
-            <td>Engaged Sessions, Scroll Rate, Pageviews, AI Referral Sessions</td>
-            <td>Rolling 90-day aggregate snapshot</td>
+            <td><code>log_sessions_90d</code>, <code>days_with_sessions</code>, <code>engagement_rate</code>, <code>scroll_rate</code></td>
+            <td>90-day aggregate; log(1 + <em>x</em>) on sessions</td>
           </tr>
           <tr>
-            <td><strong>Content Inventory</strong></td>
-            <td>Word Count, Character Count, Days Since Last Update, Content Age</td>
-            <td>Static CMS metadata per URL</td>
+            <td><strong>CMS Inventory</strong></td>
+            <td><code>content_age_days</code>, <code>days_since_last_update</code>, <code>word_count</code></td>
+            <td>Static metadata; <code>char_count</code> dropped</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Data Safety & Sanitation Protocol:</h3>
+    <h3>Two Empirical Feature Fixes</h3>
     <ul>
-      <li><strong>Zero Private Exposure:</strong> All client URLs, company names, and raw search queries are pre-pseudonymized into irreversible entity hashes (e.g., <code>client_8527a891e2</code>, <code>content_339b357d04c7</code>).</li>
-      <li><strong>Quarantined Leaky Attributes:</strong> The dataset includes columns <code>trend_direction</code> and <code>trend_pct</code>. Because the target label is derived from these metrics, both fields were quarantined from the feature matrix <em>X</em> prior to model ingestion.</li>
-      <li><strong>Skew Normalization:</strong> Raw traffic metrics exhibit extreme heavy-tailed distributions; logarithmic transformations (log(1 + <em>x</em>)) were applied to impressions, clicks, and sessions.</li>
-      <li><strong>Zero Rank Handling:</strong> Average position values of <code>0</code> represent unranked pages (zero impressions), which were imputed with median deep rank rather than interpreted as position zero.</li>
+      <li><strong>Dropped collinear <code>char_count</code>:</strong> Pearson correlation between <code>word_count</code> and <code>char_count</code> is <em>r</em> = 0.9711. Keeping both caused opposite-sign coefficients in Logistic Regression (<code>word_count +0.658</code> vs <code>char_count -0.453</code>). Dropping <code>char_count</code> restores one clean, stable length weight (<code>+0.202</code>).</li>
+      <li><strong>Fixed unranked zero-position sentinel:</strong> Exactly 1,205 rows (4.02%) record <code>avg_position = 0</code> because the page had no ranked impressions. Feeding raw <code>0.0</code> into a linear model misrepresents unranked pages as ranking above position 1. Splitting out <code>is_unranked</code> and setting <code>avg_position_clean = 100.0</code> lifted 5-fold GroupKFold LR P@50 by +2.0 percentage points (77.6% to 79.6%).</li>
+      <li><strong>Quarantined 8 leakage fields:</strong> <code>trend_direction</code>, <code>trend_pct</code>, and all six 30-day sub-window columns (<code>*_last_30d</code>, <code>*_prev_30d</code>) never enter <em>X</em>.</li>
     </ul>
   </section>
 
-  <!-- Section 3: Methodology -->
   <section id="methodology">
-    <h2><span class="section-num">3.</span> Methodology & Leakage Defense</h2>
-    
-    <h3>Target Label Definition</h3>
+    <h2><span class="section-num">3.</span> Validation Protocol & Leakage Defense</h2>
     <p>
-      The binary decay target <em>y</em> &in; {0, 1} is formulated as:
+      The binary label marks observed 30-day-over-30-day decline:
     </p>
-    <pre><code>y = 1  if  trend_direction == "down"  (>10% impression drop in last 30d vs prior 30d)
-y = 0  otherwise (stable, growing, or flat momentum)</code></pre>
+    <pre><code>y = 1  if  trend_direction == "down"  (&gt;10% drop in last 30d vs prior 30d impressions)
+y = 0  otherwise (stable, flat, or growing)</code></pre>
     <p>
-      The natural base rate of decay across the active modeling dataset is <strong>54.2%</strong> (and 52.4% in the held-out test partition). Any valid model must substantially outperform this 52.4% random selection floor.
+      The dataset base rate is <strong>54.21%</strong>. Random row splitting allows pages from the same client domain to appear in both train and test, letting tree ensembles memorize tenant traffic distributions (&gt;90% P@50 in naive splits). To prevent tenant leakage and avoid single-seed variance, we evaluate every candidate model with equal class balancing (<code>class_weight="balanced"</code> for LR/DT, <code>balanced_subsample</code> for RF) across three protocols:
     </p>
-
-    <h3>The Honest Split: Client-Holdout Validation Scheme</h3>
+    <ol>
+      <li><strong>Primary benchmark:</strong> 5-fold <code>GroupKFold</code> across all 32 clients (every client held out once).</li>
+      <li><strong>Stability stress test:</strong> 20 random 80/20 client-grouped holdouts (<code>GroupShuffleSplit</code>, seeds 0&ndash;19) tracking mean, SD, and worst-case Precision@50 floor.</li>
+      <li><strong>Reference holdout audit:</strong> Seed 42 <code>GroupShuffleSplit</code> (25 train clients / 23,837 pages vs 7 unseen test clients / 6,163 pages, base rate 51.1%) with correlated DeLong ROC-AUC testing and 1,000-resample 95% bootstrap confidence intervals.</li>
+    </ol>
     <p>
-      Standard cross-validation randomly shuffles rows across train and test partitions. In multi-tenant enterprise software, this represents a catastrophic methodological flaw: pages from the same client domain share unobserved authority baselines, backlink profiles, and domain search momentum. A model evaluated under random splitting memorizes client identities rather than learning universal content decay patterns.
-    </p>
-    <p>
-      To enforce rigorous out-of-domain evaluation, we partition data strictly at the organizational boundary:
-    </p>
-    <ul>
-      <li><strong>Training Partition:</strong> 25 client domains (26,581 pages, 80% split).</li>
-      <li><strong>Sealed Evaluation Partition:</strong> 7 completely unseen client domains (3,419 pages, 20% holdout).</li>
-    </ul>
-
-    <h3>The Confession Test (Leakage Verification Harness)</h3>
-    <p>
-      To prove that our evaluation pipeline is mathematically capable of identifying covert leakage, we conducted a deliberate injection experiment: adding the label-generating column <code>trend_pct</code> directly into training. Under this injection, ROC-AUC surged to <strong>1.000</strong> and Precision@50 jumped to <strong>100.0%</strong>. Removing it restored honest baseline performance (ROC-AUC 0.664, P@50 46.0% for Random Forest), verifying that our final 13-feature production vector is free of proxy contamination.
+      As a sanity check (the confession test in <code>work/notebooks/w03_feature_leakage_check.ipynb</code>), deliberately injecting <code>trend_pct</code> into the scaled client-holdout pipeline drives ROC-AUC to 1.000 and P@50 to 100.0%, verifying that our evaluation harness immediately catches target leakage.
     </p>
   </section>
 
-  <!-- Section 4: Results -->
   <section id="results">
-    <h2><span class="section-num">4.</span> Empirical Results & Grand Benchmark</h2>
-    <p>
-      We benchmarked four distinct modeling strategies against the identical client-holdout test partition (<em>N</em><sub>test</sub> = 3,419 across 7 unseen domains, base rate = 52.4%). Performance was evaluated at operational review capacities: <strong>Precision@50</strong> and <strong>Precision@100</strong>.
-    </p>
+    <h2><span class="section-num">4.</span> Empirical Results & Statistical Verification</h2>
 
+    <h3>4.1 Five-Fold Client-Grouped CV (All 32 Clients, 30,000 Pages)</h3>
     <div class="table-container">
       <table>
         <thead>
           <tr>
-            <th>Model Strategy</th>
-            <th>ROC AUC</th>
-            <th>Avg Precision</th>
-            <th>Precision@50</th>
-            <th>Precision@100</th>
-            <th>Recall</th>
-            <th>F1 Score</th>
+            <th>Model (Clean 13 Features)</th>
+            <th>5-Fold P@50 (Mean &plusmn; SD)</th>
+            <th>Per-Fold P@50 (%)</th>
+            <th>5-Fold P@100</th>
+            <th>ROC-AUC</th>
+            <th>PR-AUC</th>
           </tr>
         </thead>
         <tbody>
           <tr class="table-highlight">
-            <td><strong>Logistic Regression (L2 Regularized)</strong></td>
-            <td><strong>0.658</strong></td>
-            <td><strong>0.660</strong></td>
-            <td><strong>76.0%</strong> (38/50)</td>
-            <td><strong>78.0%</strong> (78/100)</td>
-            <td>0.576</td>
-            <td>0.613</td>
+            <td>L2 Logistic Regression</td>
+            <td>79.6% &plusmn; 12.2%</td>
+            <td>80, 88, 58, 78, 94</td>
+            <td>77.2%</td>
+            <td>0.676</td>
+            <td>0.687</td>
           </tr>
           <tr>
-            <td><strong>Decision Tree (max_depth=5)</strong></td>
-            <td>0.654</td>
-            <td>0.623</td>
-            <td><strong>70.0%</strong> (35/50)</td>
-            <td>61.0%</td>
-            <td>0.619</td>
-            <td>0.632</td>
+            <td>Random Forest (200 trees, depth 8)</td>
+            <td>75.6% &plusmn; 11.1%</td>
+            <td>84, 90, 76, 70, 58</td>
+            <td>73.6%</td>
+            <td>0.682</td>
+            <td>0.684</td>
           </tr>
           <tr>
-            <td><strong>Random Forest (200 trees, depth=10)</strong></td>
-            <td><strong>0.664</strong></td>
-            <td>0.628</td>
-            <td>46.0% (23/50)</td>
-            <td>43.0%</td>
-            <td><strong>0.772</strong></td>
-            <td><strong>0.689</strong></td>
+            <td>Decision Tree (depth 5)</td>
+            <td>61.6% &plusmn; 14.1%</td>
+            <td>56, 66, 38, 68, 80</td>
+            <td>61.4%</td>
+            <td>0.647</td>
+            <td>0.638</td>
           </tr>
           <tr>
-            <td><strong>Heuristic Baseline Rules (Week 4)</strong></td>
-            <td>0.600</td>
-            <td>0.570</td>
-            <td>42.0% (21/50)</td>
-            <td>50.0%</td>
-            <td>0.581</td>
+            <td>Heuristic Baseline (Rule-based)</td>
+            <td>45.2% &plusmn; 14.9%</td>
+            <td>28, 42, 32, 56, 68</td>
+            <td>46.2%</td>
+            <td>0.598</td>
             <td>0.595</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Diagnosis of the 48-Percentage-Point Memorization Collapse</h3>
-    <p>
-      The most striking empirical finding of this research is the performance divergence of tree ensembles between validation schemes:
-    </p>
+    <h3>4.2 Multi-Seed Floor & Seed 42 Statistical Comparison</h3>
     <ul>
-      <li>Under a <strong>naive random split</strong>, Random Forest achieved an apparently exceptional <strong>94.0% Precision@50</strong>.</li>
-      <li>Under the honest <strong>client-holdout split</strong>, Random Forest precision plummeted to <strong>46.0%</strong> , falling below the 52.4% test base rate and underperforming transparent heuristics (42.0%).</li>
+      <li><strong>20-Seed Holdout (seeds 0&ndash;19, avg base rate 54.6%):</strong> L2 LR averages <strong>83.0% &plusmn; 9.4% P@50</strong> (range <strong>64%&ndash;98%</strong>) vs Random Forest <strong>81.7% &plusmn; 12.1%</strong> (range <strong>48%&ndash;98%</strong>). Across all 20 seeds, mean P@50 difference is modest (+1.3 pp, paired <em>t</em> = 0.44, <em>p</em> = 0.66), meaning Random Forest is competitive on average, but carries higher variance and a tail-risk floor below the base rate (48% vs 54.6%), while L2 LR stays above 64% on every seed.</li>
+      <li><strong>Seed 42 Reference Holdout (<em>N</em> = 6,163, base rate 51.1%):</strong> L2 LR reaches <strong>86.0% P@50</strong> (95% bootstrap CI [76.0%, 94.0%], ROC-AUC 0.636) vs Random Forest <strong>62.0%</strong> (95% CI [48.0%, 74.0%], ROC-AUC 0.615), Decision Tree 52.0%, and Baseline 32.0%. Correlated DeLong test confirms a statistically significant AUC advantage for LR on this split (diff = +0.0217, <em>z</em> = 3.95, <strong><em>p</em> = 0.0001</strong>).</li>
     </ul>
-    <p>
-      <strong>Why did Random Forest collapse while Logistic Regression succeeded?</strong><br>
-      Decision trees greedily partition feature space using arbitrary metric cutoffs (e.g., impressions &le; 12,400 and avg_position &le; 8.2). In multi-tenant environments, these non-linear splits effectively encode the traffic baseline of specific training domains. When applied to unseen clients with differing baseline scale, these brittle decision boundaries fail entirely.
-    </p>
-    <p>
-      In contrast, L2-regularized Logistic Regression applies monotonic linear weights: holding all else equal, older content with slipping visibility increases decay risk across every tenant. This monotonic constraint prevents cross-feature domain memorization, yielding a superior <strong>76.0% Precision@50</strong> on new client organizations.
-    </p>
-  </section>
 
-  <!-- Section 5: Limitations -->
-  <section id="limitations">
-    <h2><span class="section-num">5.</span> Limitations & Honest Framing</h2>
-    <p>
-      In accordance with established research claim standards, we disclose the following operational boundaries:
-    </p>
-    <div class="callout warning">
-      <strong>Observational Boundary:</strong> All metrics in this study represent observational historical correlations. We cannot state that updating an article <em>causes</em> a rank increase; rather, our system provides decision-support ranking that surfaces pages most likely to benefit from human editorial triage.
+    <div class="figure-card">
+      <img src="figures/model_benchmark_cv.png" alt="5-Fold GroupKFold P@50 and 20-Seed Holdout Range">
+      <div class="figure-caption">
+        <strong>Figure 1:</strong> Left: 5-fold client-grouped CV P@50 across all 32 clients (dots show individual folds). Right: 20-seed client-holdout range showing Random Forest's 48% worst-case collapse below the 54.6% base rate compared to L2 LR's 64% floor.
+      </div>
     </div>
+
+    <h3>4.3 What Actually Drives Decay in L2 Logistic Regression</h3>
+    <p>
+      Inspection of standardized clean L2 LR weights refutes a common SEO stereotype that "older, low-visibility pages decay most." Instead, the model identifies <strong>high-visibility pages with lagging click capture and active SERP positions</strong> as highest risk:
+    </p>
     <ul>
-      <li><strong>Confounding Seasonality:</strong> The 90-day observation window cannot isolate annual seasonality (e.g., holiday or tax cycles). Seasonal declines will flag as structural decay unless filtered by domain experts.</li>
-      <li><strong>Unsupervised New Domains:</strong> For websites indexed under 6 months, search engine ranking volatility produces high false-positive rates; the model requires at least 180 days of search history.</li>
-      <li><strong>Label Proxy & Co-Occurrence Window:</strong> The binary target label <code>is_declining_label</code> is derived from <code>trend_direction</code> (which compares the last 30 days of impressions against the prior 30 days). In this cross-sectional starter export, those 60 days form a sub-window of the 90-day period measured by <code>impressions_90d</code>. While <code>trend_direction</code> and <code>trend_pct</code> were strictly quarantined from the feature matrix, the underlying traffic metrics share observational co-occurrence within the single static snapshot. Production deployment on the 79M-row warehouse requires strict point-in-time temporal partitioning (<em>T</em><sub>feature</sub> &le; <em>T</em><sub>0</sub> &lt; <em>T</em><sub>label</sub>).</li>
-      <li><strong>Divergence from Starter Pipeline Baseline:</strong> In FlyRank's unscaled reference baseline (<code>scripts/run_all.py</code>), an unscaled Random Forest scored higher (0.68 to 0.74 P@50) than an unregularized Logistic Regression baseline (~0.40). In our production lane, this relationship inverted (LR 76.0% vs. RF 46.0%). Our pipeline introduced logarithmic transforms on skewed traffic counts, applied standard feature normalization (<code>StandardScaler</code>), and evaluated strictly under grouped client holdouts. Under normalized inputs, linear Logistic Regression learned stable global monotonic weights that transferred robustly across unseen client tenants, whereas tree ensembles partitioned on raw volume scales, causing severe domain overfitting on unseen holdout clients.</li>
+      <li><strong>Risk drivers (+):</strong> <code>log_impressions_90d</code> (+0.880), <code>word_count</code> (+0.202), <code>days_since_last_update</code> (+0.129), <code>scroll_rate</code> (+0.123).</li>
+      <li><strong>Protective signals (&minus;):</strong> <code>is_unranked</code> (&minus;0.598), <code>log_clicks_90d</code> (&minus;0.540), <code>avg_position_clean</code> (&minus;0.404), <code>content_age_days</code> (&minus;0.298), <code>days_with_sessions</code> (&minus;0.194).</li>
     </ul>
+    <p>
+      Operationally, this makes clear sense: unranked pages have no search visibility left to lose, and established evergreen pages with steady clicks resist sudden 30-day drops, whereas actively ranking high-impression articles whose click capture lags are acutely exposed to traffic erosion.
+    </p>
+
+    <div class="figure-card">
+      <img src="figures/lr_coefficients.png" alt="Standardized L2 Logistic Regression Coefficients">
+      <div class="figure-caption">
+        <strong>Figure 2:</strong> Standardized L2 Logistic Regression weights (clean 13 features, Seed 42 training fold). Removing collinear <code>char_count</code> eliminates the word/character sign flip.
+      </div>
+    </div>
   </section>
 
-  <!-- Section 6: Ranked Recommendations -->
   <section id="recommendations">
-    <h2><span class="section-num">6.</span> Operational Content Action Playbook</h2>
+    <h2><span class="section-num">5.</span> Operational Playbook: Visibility Gating vs Exposure Weighting</h2>
     <p>
-      To bridge mathematical scoring with newsroom operations, we developed an operational triage queue evaluated on held-out test clients.
+      Ranking raw model probabilities alone can include low-traffic or deeper-ranked pages, while multiplying <em>P</em>(decay) &times; log(1 + impressions<sub>90d</sub>) pulls extreme Page-8 outliers (position 76.4) and cuts precision. We compared four explicit queue policies on the Seed 42 holdout (<em>N</em> = 6,163, base rate 51.1%):
     </p>
 
-    <h3>Dual-Ranking Formulation (Cost / Value Economics)</h3>
-    <p>
-      We evaluated two distinct ranking policies for editorial triage:
-    </p>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Queue Policy (Top 50 Weekly Sprint)</th>
+            <th>Holdout P@50</th>
+            <th>Confirmed Declining</th>
+            <th>Median 90d Impr</th>
+            <th>Max SERP Pos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pure Model <em>P</em>(decay) (All pages)</td>
+            <td>86.0%</td>
+            <td>43 / 50</td>
+            <td>2,844</td>
+            <td>17.8</td>
+          </tr>
+          <tr class="table-highlight">
+            <td>Visibility-Gated <em>P</em>(decay) (Pos 1&ndash;20 &amp; &ge;500 impr) [Recommended]</td>
+            <td>84.0%</td>
+            <td>42 / 50</td>
+            <td>3,484</td>
+            <td>18.6</td>
+          </tr>
+          <tr>
+            <td>Visibility-Gated Exposure-Weighted</td>
+            <td>76.0%</td>
+            <td>38 / 50</td>
+            <td>18,374</td>
+            <td>19.7</td>
+          </tr>
+          <tr>
+            <td>Un-Gated Exposure-Weighted (<em>P</em> &times; log Impr)</td>
+            <td>74.0%</td>
+            <td>37 / 50</td>
+            <td>23,502</td>
+            <td>76.4</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="figure-card">
+      <img src="figures/queue_policy_tradeoff.png" alt="Queue Policy Trade-Off and Visibility-Gated Top-50 Scatter">
+      <div class="figure-caption">
+        <strong>Figure 3:</strong> Left: Precision@50 across the four queue policies. Right: Recommended visibility-gated Top-50 queue strictly bounded to SERP positions 1&ndash;20 (84% P@50, zero Page-8 outliers).
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <img src="figures/action_mix.png" alt="Prescribed Editorial Action Mix">
+      <div class="figure-caption">
+        <strong>Figure 4:</strong> Prescribed editorial action mix for the recommended visibility-gated Top-50 queue (40 Snippet &amp; Meta Tag optimizations, 10 Urgent Page-1 Refreshes; 42/50 confirmed declining).
+      </div>
+    </div>
+
+    <h3>Human Review Tiers &amp; The Absolute No-Go List</h3>
     <ul>
-      <li><strong>Pure Model Ranking (<em>P</em>(decay)):</strong> Maximizes precision of decay identification (76.0% Precision@50), but flags pages with lower median visibility (1,684 impressions).</li>
-      <li><strong>Exposure-Weighted Priority Score:</strong> Defined as <strong>Priority Score</strong> = <em>P</em>(decay) &times; log(1 + impressions<sub>90d</sub>). This policy elevates high-volume commercial assets, increasing median protected impressions by <strong>4.4&times; to 7,382 impressions</strong> per article while maintaining a robust 54.0% Precision@50.</li>
+      <li><strong>Tier 1 (Positions 1&ndash;5):</strong> Requires SEO Director and Senior Editor sign-off before any live text changes.</li>
+      <li><strong>Tier 2 (Positions 6&ndash;20):</strong> Assigned to a Senior Content Specialist for snippet, title, or factual refresh.</li>
+      <li><strong>Tier 3 (Positions 21+ / Unranked):</strong> Excluded from the visibility-gated weekly sprint; delegated only during quarterly audits.</li>
+      <li><strong>Never Automated:</strong> No unsupervised LLM live page overwrites, no automated 301 redirects or URL deletions, no padding short utility pages, and no automated snippet swaps.</li>
     </ul>
-
-    <div class="figure-card">
-      <img src="figures/action_mix.png" alt="Prescribed Action Mix in Top-50 Priority Queue">
-      <div class="figure-caption">
-        <strong>Figure 1:</strong> Prescribed editorial intervention mix across the top-50 prioritized triage queue.
-      </div>
-    </div>
-
-    <div class="figure-card">
-      <img src="figures/priority_vs_position.png" alt="Priority Score Concentration by Search Position & Demand">
-      <div class="figure-caption">
-        <strong>Figure 2:</strong> Priority score concentration across SERP position tiers, emphasizing high-exposure Page 1 assets at acute risk of decay.
-      </div>
-    </div>
-
-    <h3>Prescriptive Archetypes & Action Rules</h3>
-    <ol>
-      <li><strong>Urgent Refresh & Title Defense (64% of queue):</strong> High-exposure articles currently on Page 1 (1 &le; avg_position &le; 10) facing momentum decline. Focus: factual updating and snippet tightening to prevent drop-off.</li>
-      <li><strong>Optimize Snippet & Meta Tags (22% of queue):</strong> Striking-distance pages (11 &le; avg_position &le; 20) with depressed CTR (&lt; 0.50%). Focus: rewrites of title and meta description (15-minute turnaround, immediate CTR lift).</li>
-      <li><strong>Routine Editorial Review (14% of queue):</strong> General decay cases requiring competitor and query intent audits.</li>
-    </ol>
-
-    <h3>Human Review Protocol & The Absolute "No-Go" List</h3>
-    <ul>
-      <li><strong>Tier 1 Governance:</strong> Pages in top-5 positions require explicit sign-off from the SEO Director and Senior Editor prior to live text edits.</li>
-      <li><strong>NO Automated AI Overwriting:</strong> Queue items must never be connected directly to autonomous LLM rewrite pipelines without human review.</li>
-      <li><strong>NO Automated 301 Redirects / Deletions:</strong> Mature URLs frequently carry critical inbound backlink equity; programmatic deletion risks destroying domain authority.</li>
-    </ol>
   </section>
 
-  <!-- Section 7: Reproducibility -->
+  <section id="limitations">
+    <h2><span class="section-num">6.</span> Limitations, Audit Trail &amp; Honest Framing</h2>
+    <div class="callout warning">
+      <strong>Observational Boundary:</strong> All scores describe historical associations inside a 90-day snapshot. This system ranks candidate pages for human review; it does not prove that refreshing an article causes ranking recovery.
+    </div>
+    <ul>
+      <li><strong>Temporal Co-Occurrence Window:</strong> The 30d-over-30d label (<code>trend_direction</code>) falls inside the 90-day aggregate window of <code>impressions_90d</code>. Production deployment against the full warehouse requires strict point-in-time separation (<em>T</em><sub>feature</sub> &le; <em>T</em><sub>0</sub> &lt; <em>T</em><sub>label</sub>).</li>
+      <li><strong>Seasonality Confounding:</strong> One 90-day cross-section cannot separate seasonal traffic dips (such as holiday guides in January) from structural content decay.</li>
+      <li><strong>Relation to the Starter Reference Pipeline:</strong> The bundled starter scripts (<code>scripts/01</code>&ndash;<code>03</code>) already apply <code>log1p</code>, <code>StandardScaler</code>, balanced L2 Logistic Regression, and client holdout on 56 one-hot-encoded features. Our clean lane trims to 13 dense numeric features, drops collinear <code>char_count</code>, explicitly separates <code>avg_position = 0</code>, and evaluates across 5-fold <code>GroupKFold</code> and 20 client-holdout seeds.</li>
+      <li><strong>v1 to v2 Audit Note:</strong> An earlier v1 draft evaluated a single unsorted <code>unique()</code> client-holdout seed (<em>N</em> = 3,419, LR 76.0% vs RF 46.0% where RF placed 48/50 slots into one low-base-rate client), retained <code>char_count</code>, filled <code>avg_position = 0</code> with zero, and conflated pure-model precision with exposure-weighted charts. This v2 edition resolves every defect and verifies every number against committed JSON receipts.</li>
+    </ul>
+  </section>
+
   <section id="reproducibility">
-    <h2><span class="section-num">7.</span> Reproducibility & Research Artifacts</h2>
-    <p>
-      In commitment to scientific reproducibility, all code, validation splits, and metric receipts are version-controlled and public:
-    </p>
+    <h2><span class="section-num">7.</span> Reproducibility &amp; Deterministic Triage CLI</h2>
     <ul>
-      <li><strong>Repository:</strong> <a href="https://github.com/Devaaldo/flyrank-ml" target="_blank" rel="noopener">github.com/Devaaldo/flyrank-ml</a></li>
-      <li><strong>Capstone Notebook:</strong> <code>work/notebooks/capstone.ipynb</code> (executed top-to-bottom with frozen random seed <code>42</code>).</li>
-      <li><strong>Audit Receipts:</strong> Machine-readable JSON metrics committed at <code>work/outputs/playbook_summary.json</code>.</li>
-      <li><strong>Reference Pipeline:</strong> End-to-end execution script available at <code>python scripts/run_all.py</code>.</li>
+      <li><strong>Shared Pipeline Module:</strong> <code>work/src/pipeline.py</code> and <code>work/scripts/run_capstone_eval.py</code> regenerate all metrics and figures.</li>
+      <li><strong>Verified JSON Receipts:</strong> <code>work/outputs/benchmark_summary.json</code> and <code>work/outputs/playbook_summary.json</code>.</li>
+      <li><strong>Executed Notebooks:</strong> All 10 notebooks under <code>work/notebooks/</code> execute top-to-bottom with zero errors and zero local filesystem paths.</li>
+      <li><strong>Deterministic Search Scout CLI (v2):</strong> <code>python agent/search_scout_agent.py --demo</code> serves the unified L2 LR visibility-gated queue, single-item audit, raw telemetry lookup, concept alias resolver, and observational guardrail refusal, backed by 6 passing pytest checks in <code>tests/test_agent.py</code>.</li>
     </ul>
   </section>
 
-  <!-- Section 8: Presentation Showcase & Shareable Cuts (ML-12) -->
-  <section id="showcase">
-    <h2><span class="section-num">8.</span> Presentation Showcase & Shareable Cuts</h2>
-    <p>
-      To communicate these findings effectively across executive, technical, and recruiting contexts, we provide three distinct story cuts of this research:
-    </p>
-
-    <h3>1. Five-Minute Technical Showcase Demo Script</h3>
-    <div class="callout">
-      <ul style="margin-bottom: 0;">
-        <li><strong>Minute 0:00 &ndash; 1:00 (The Problem):</strong> Demonstrate the editorial capacity bottleneck. Enterprise websites manage 30,000+ published URLs, but editorial teams can review only ~50 pages per weekly sprint. Unchecked decay on Google Page 1 leads to severe organic revenue loss.</li>
-        <li><strong>Minute 1:00 &ndash; 2:15 (The Trap of Complex Models):</strong> Walk through the evaluation discovery. Random Forest models showed an impressive 94.0% Precision@50 under a naive random split, but collapsed by 48 percentage points to 46.0% on unseen clients because tree splits memorized domain-specific traffic scale.</li>
-        <li><strong>Minute 2:15 &ndash; 3:30 (The Monotonic Solution):</strong> Show how an L2-regularized Logistic Regression model delivered <strong>76.0% Precision@50</strong> on held-out domains, beating the heuristic rule baseline (42.0%) by 1.8&times; through monotonic constraints.</li>
-        <li><strong>Minute 3:30 &ndash; 4:15 (The Operational Playbook):</strong> Present the exposure-weighted priority queue. Show Figure 1 and Figure 2, illustrating how weighting by log impressions lifts median protected visibility to 7,382 impressions per review URL.</li>
-        <li><strong>Minute 4:15 &ndash; 5:00 (Human Governance & Boundaries):</strong> Conclude with the 3-tier governance protocol and the explicit No-Go list that forbids unsupervised generative AI publishing.</li>
-      </ul>
-    </div>
-
-    <h3>2. Social-Post Cut (LinkedIn & Technical Community)</h3>
-    <div class="callout" style="background: #ffffff; border-left: 4px solid #0f172a;">
-      <p style="font-style: italic; margin-bottom: 12px; color: #0f172a; font-weight: 600;">
-        Why did a simple Logistic Regression model beat a 200-tree Random Forest by 30 percentage points (a 1.65&times; relative lift) in production search ranking?
-      </p>
-      <p style="margin-bottom: 12px;">
-        During my Machine Learning internship at FlyRank AI, we evaluated content decay prioritization across 30,000 active pages and 32 enterprise client domains. When evaluated using standard random cross-validation, Random Forest achieved an eye-popping 94.0% Precision@50. But when tested under a rigorous Client-Holdout split (evaluating strictly on unseen client domains), the tree ensemble collapsed to 46.0%, heavily overfitting to tenant-specific scale baselines.
-      </p>
-      <p style="margin-bottom: 12px;">
-        In contrast, a monotonic L2-regularized Logistic Regression model maintained strong generalization, delivering <strong>76.0% Precision@50</strong> on new client organizations (a 1.8&times; lift over heuristic baselines). We translated these calibrated scores into an operational Content Action Playbook with transparent reason codes, protecting 7,382 median impressions per flagged article.
-      </p>
-      <p style="margin-bottom: 0;">
-        Full research paper, interactive figures, and reproducible code: <a href="https://devaaldo.github.io/flyrank-ml/" target="_blank" rel="noopener">https://devaaldo.github.io/flyrank-ml/</a>
-      </p>
-    </div>
-
-    <h3>3. Employer-Facing Three-Sentence Summary</h3>
-    <div class="callout" style="background: #ffffff; border-left: 4px solid #16a34a;">
-      <p style="margin-bottom: 8px;">
-        <strong>1. What I Built:</strong> Engineered an end-to-end Machine Learning prioritization pipeline on the FlyRank multi-tenant search dataset (30,000 active pages across 32 enterprise domains) to triage decaying web content under strict weekly editorial bandwidth constraints (~50 URLs/sprint).
-      </p>
-      <p style="margin-bottom: 8px;">
-        <strong>2. What the Data Showed:</strong> Identified and diagnosed a 48-percentage-point cross-domain generalization collapse in complex tree ensembles under grouped client-holdout validation, demonstrating that monotonic regularized models achieve superior generalization (76.0% Precision@50 vs. 46.0% for Random Forest on unseen client domains).
-      </p>
-      <p style="margin-bottom: 0;">
-        <strong>3. Operational Impact:</strong> Operationalized model inferences into an exposure-weighted Content Action Playbook protecting 7,382 median search impressions per review item with 3-tier human governance, reproducible code, and public deployment.
-      </p>
-    </div>
-  </section>
-
-  <!-- Section 9: Acknowledgments -->
   <section id="acknowledgments">
-    <h2><span class="section-num">9.</span> Acknowledgments & Data Credit</h2>
-    <p>
-      This research was conducted as part of the <strong>FlyRank Machine Learning Internship (Cohort 2026)</strong>.
-    </p>
+    <h2><span class="section-num">8.</span> Acknowledgments &amp; Data Credit</h2>
     <div class="callout">
-      <strong>Data Attribution:</strong> Built on the FlyRank ML Internship dataset, generously hosted and maintained by <a href="https://flyrank.ai" target="_blank" rel="noopener"><strong>FlyRank AI</strong> (https://flyrank.ai)</a>. We express gratitude to the FlyRank engineering and research mentorship team for providing access to real-world search telemetry and establishing rigorous benchmarks for applied machine learning.
+      <strong>Data Attribution:</strong> Built on the anonymized research dataset provided by <a href="https://flyrank.ai" target="_blank" rel="noopener"><strong>FlyRank AI</strong> (https://flyrank.ai)</a> as part of the FlyRank Machine Learning Internship (2026). All code, notebooks, figures, and CLI tools in this repository are public-safe and contain zero client-identifying data.
     </div>
   </section>
 
   <footer>
     <p>
-      &copy; 2026 Muhammad Akbar Pradana &middot; FlyRank Machine Learning Internship Capstone Paper.<br>
-      Deployed via GitHub Pages from <code>Devaaldo/flyrank-ml</code>. Public-safe research artifact.
+      &copy; 2026 Muhammad Akbar Pradana &middot; FlyRank Machine Learning Internship Capstone.<br>
+      Deployed via GitHub Pages from <a href="https://github.com/Devaaldo/flyrank-ml" target="_blank" rel="noopener">Devaaldo/flyrank-ml</a> &middot; <a href="deck.html">Open 5-Slide Interactive Deck</a>.
     </p>
   </footer>
 </div>
