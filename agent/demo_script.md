@@ -47,4 +47,5 @@ pytest -v tests/test_agent.py
 - Public repository: `https://github.com/Devaaldo/flyrank-ml`
 - Live research paper: `https://devaaldo.github.io/flyrank-ml/`
 - Interactive deck: `https://devaaldo.github.io/flyrank-ml/deck.html`
+- Recorded 1080p motion walkthrough (v2.0): `https://github.com/Devaaldo/flyrank-ml/releases/tag/v2.0` (`FlyRank_Search_Scout_Demo_v3_Motion.mp4`)
 - Clone, install `requirements.txt`, run `--demo` and `pytest`, and verify every figure locally.

@@ -5,6 +5,7 @@ A deterministic, tool-routed CLI assistant backed by the clean 13-feature L2 Log
 - **Author:** Muhammad Akbar Pradana
 - **Track:** FlyRank AI Internship — General AI Fluency (FL-09 / Capstone Showcase)
 - **Codebase:** `agent/search_scout_agent.py`, `agent/tools.py`, `work/src/pipeline.py`
+- **Motion Walkthrough Video (1080p):** [GitHub Release v2.0](https://github.com/Devaaldo/flyrank-ml/releases/tag/v2.0) ([direct MP4](https://github.com/Devaaldo/flyrank-ml/releases/download/v2.0/FlyRank_Search_Scout_Demo_v3_Motion.mp4))
 - **Automated Tests:** `tests/test_agent.py` (6 pytest checks covering all 5 eval scenarios + CLI contract)
 
 ---

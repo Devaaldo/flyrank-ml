@@ -4,6 +4,7 @@ End-to-end machine learning ranking pipeline, editorial action playbook, interac
 
 - **Deployed Research Paper (ML-11):** https://devaaldo.github.io/flyrank-ml/
 - **Interactive 5-Slide Showcase Deck (ML-12):** https://devaaldo.github.io/flyrank-ml/deck.html
+- **Motion Walkthrough Video (v2.0 Release, 1080p):** [Release v2.0](https://github.com/Devaaldo/flyrank-ml/releases/tag/v2.0) ([direct MP4](https://github.com/Devaaldo/flyrank-ml/releases/download/v2.0/FlyRank_Search_Scout_Demo_v3_Motion.mp4))
 - **Deterministic Triage CLI (FL-09):** [`agent/README.md`](agent/README.md) (`pytest`: 6/6 passing)
 - **Full Capstone Notebook:** [`work/notebooks/capstone.ipynb`](work/notebooks/capstone.ipynb)
 - **Dataset Attribution:** Anonymized 30,000-row Search Console + GA4 research slice provided by [FlyRank AI](https://flyrank.ai)
